@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الوحدة 02: الرسم التقني — اتفاقيات التمثيل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root{
+  --navy:#1B365D;
+  --navy-dark:#0D1E36;
+  --navy-mid:#26497A;
+  --teal:#0D9488;
+  --teal-dark:#0F766E;
+  --teal-bg:#F0FDFA;
+  --amber:#D97706;
+  --amber-light:#F59E0B;
+  --amber-bg:#FFFBEB;
+  --ans:#0369A1;
+  --ans-bg:#E0F2FE;
+  --crimson:#DC2626;
+  --emerald:#059669;
+  --bg:#F4F7FA;
+  --card:#FFFFFF;
+  --ink:#0F172A;
+  --muted:#475569;
+  --border:#CBD5E1;
+  --radius:16px;
+}
+
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{
+  width:100%; height:100%; overflow:hidden;
+  font-family:'Cairo', 'Segoe UI', Tahoma, sans-serif;
+  background:var(--navy-dark);
+  color:var(--ink);
+  user-select:none;
+}
+
+/* ===== شريط التقدم والأدوات المدمجة (بدون شريط علوي مزعج لتفادي التداخل) ===== */
+#progress-track{position:fixed; top:0; right:0; left:0; height:4px; background:rgba(255,255,255,.15); z-index:300;}
+#progress-fill{height:100%; width:0%; background:linear-gradient(90deg, var(--amber-light), var(--teal)); transition:width .35s ease;}
+
+#topbar{
+  position:fixed; top:10px; left:14px; z-index:250;
+  display:flex; align-items:center; gap:6px;
+}
+.top-tools{display:flex; align-items:center; gap:6px;}
+.hud-pill{
+  background:rgba(13,30,54,.84); color:#fff; border:1px solid rgba(255,255,255,.18);
+  padding:4px 11px; border-radius:99px; font-size:13px; font-weight:800;
+  display:flex; align-items:center; gap:5px; backdrop-filter:blur(8px);
+}
+.hud-btn{
+  background:rgba(13,30,54,.84); color:#fff; border:1px solid rgba(255,255,255,.22);
+  padding:5px 11px; border-radius:99px; font-family:'Cairo', sans-serif;
+  font-size:12.5px; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:5px;
+  transition:.2s; backdrop-filter:blur(8px);
+}
+.hud-btn:hover{background:var(--amber); border-color:var(--amber); transform:translateY(-1px);}
+.hud-btn.reveal-all{background:var(--teal); border-color:var(--teal);}
+.hud-btn.reveal-all:hover{background:var(--teal-dark);}
+.hud-btn.media-btn{background:var(--amber); border-color:var(--amber);}
+.hud-btn.media-btn:hover{background:#B45309;}
+
+/* ===== أزرار التنقل الجانبية ===== */
+.navbtn{
+  position:fixed; top:50%; transform:translateY(-50%);
+  width:46px; height:46px; border-radius:50%;
+  background:rgba(255,255,255,.94); border:2px solid var(--border);
+  box-shadow:0 8px 22px rgba(0,0,0,.16);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; z-index:220; color:var(--navy); font-size:18px; transition:.2s;
+}
+.navbtn:hover{background:var(--navy); color:#fff; border-color:var(--navy); transform:translateY(-50%) scale(1.07);}
+.navbtn:disabled{opacity:.18; cursor:default; transform:translateY(-50%);}
+#prevBtn{right:10px;}
+#nextBtn{left:10px;}
+
+/* ===== محرك الشرائح ===== */
+#deck{position:relative; width:100vw; height:100vh;}
+.slide{
+  position:absolute; inset:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:50px 66px 22px;
+  background:var(--bg);
+  opacity:0; pointer-events:none;
+  transform:translateX(-24px) scale(0.985);
+  transition:opacity .38s ease, transform .38s ease;
+  overflow-y:auto; overflow-x:hidden;
+}
+.slide.active{opacity:1; pointer-events:auto; transform:translateX(0) scale(1); z-index:10;}
+.slide.dark{
+  background:radial-gradient(circle at 20% 20%, #1F4575 0%, var(--navy) 48%, var(--navy-dark) 100%);
+  color:#fff;
+}
+.blueprint-grid{
+  background-image:
+    linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+  background-size:32px 32px;
+}
+
+/* ===== الترويسات ===== */
+.slide-head{
+  width:100%; max-width:1240px; margin-bottom:14px;
+  display:flex; align-items:flex-end; justify-content:space-between; gap:12px;
+  border-bottom:3px solid var(--border); padding-bottom:8px; flex-shrink:0;
+}
+.kicker{font-size:15px; font-weight:800; color:var(--teal); display:inline-flex; align-items:center; gap:7px; margin-bottom:2px;}
+.kicker.amber{color:var(--amber);}
+.stitle{font-size:32px; font-weight:900; color:var(--navy); line-height:1.18;}
+.slide-badge{
+  font-size:14px; font-weight:800; color:var(--navy);
+  background:#E2E8F0; padding:5px 15px; border-radius:99px; white-space:nowrap;
+  border:1px solid #CBD5E1;
+}
+.slide-badge.teal{background:var(--teal-bg); color:var(--teal-dark); border-color:var(--teal);}
+.slide-badge.amber{background:var(--amber-bg); color:#B45309; border-color:var(--amber);}
+
+/* ===== الشبكات والبطاقات ===== */
+.wrap{width:100%; max-width:1240px;}
+.grid-2{display:grid; grid-template-columns:1fr 1fr; gap:18px; width:100%; max-width:1240px; align-items:stretch;}
+.grid-asym{display:grid; grid-template-columns:1.12fr 0.88fr; gap:20px; width:100%; max-width:1240px; align-items:center;}
+.grid-asym-img{display:grid; grid-template-columns:1.05fr 0.95fr; gap:20px; width:100%; max-width:1240px; align-items:center;}
+
+.card{
+  background:var(--card); border-radius:var(--radius);
+  border:1.5px solid var(--border);
+  box-shadow:0 10px 26px rgba(27,54,93,.07);
+  padding:16px 20px;
+}
+.card-title{
+  font-size:20px; font-weight:900; color:var(--navy);
+  margin-bottom:10px; display:flex; align-items:center; gap:8px;
+}
+.ltr{direction:ltr; unicode-bidi:embed; display:inline-block; font-family:'Segoe UI', Tahoma, sans-serif;}
+
+/* ===== حاوية استدعاء الصور والفيديوهات (مثل LaTeX + تحميل مباشر) ===== */
+.media-frame{
+  position:relative; width:100%; min-height:260px;
+  background:#FFFFFF; border:2px solid var(--border); border-radius:14px;
+  display:flex; align-items:center; justify-content:center; overflow:hidden;
+  padding:8px;
+}
+.media-frame.tall{height:475px;}
+.media-frame.med{height:380px;}
+.media-frame.compact{height:300px;}
+.media-frame.dark-frame{background:rgba(255,255,255,.07); border-color:rgba(255,255,255,.25);}
+
+.media-frame img.media-el{
+  max-width:100%; max-height:100%; width:auto; height:auto;
+  object-fit:contain; border-radius:8px; cursor:zoom-in; transition:transform .25s ease;
+}
+.media-frame img.media-el:hover{transform:scale(1.015);}
+.media-frame video.media-el{
+  max-width:100%; max-height:100%; width:100%; height:100%;
+  object-fit:contain; border-radius:8px; background:#000;
+}
+.media-frame iframe.pdf-el{
+  width:100%; height:100%; border:none; border-radius:8px; background:#fff;
+}
+
+.media-fallback{
+  display:none; flex-direction:column; align-items:center; justify-content:center;
+  gap:10px; text-align:center; padding:20px; width:100%; height:100%;
+  border:2px dashed #94A3B8; border-radius:10px; background:#F8FAFC; color:var(--navy);
+}
+.dark-frame .media-fallback{background:rgba(15,23,42,.55); border-color:rgba(255,255,255,.35); color:#E2E8F0;}
+.media-frame.missing .media-el{display:none;}
+.media-frame.missing .media-fallback{display:flex;}
+
+.media-toolbar{
+  position:absolute; bottom:10px; left:10px; z-index:15;
+  display:flex; gap:6px; opacity:.88; transition:.2s;
+}
+.media-frame:hover .media-toolbar{opacity:1;}
+.mini-tool{
+  background:rgba(27,54,93,.9); color:#fff; border:none;
+  padding:5px 11px; border-radius:8px; font-family:'Cairo', sans-serif;
+  font-size:12.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:5px;
+}
+.mini-tool:hover{background:var(--amber);}
+.media-frame.missing .zoom-only{display:none;}
+
+/* ===== نظام الكشف التفاعلي (وثيقة التلميذ -> وثيقة الأستاذ) ===== */
+.reveal-box{
+  position:relative; cursor:pointer;
+  border:2px dashed #94A3B8; background:#F8FAFC;
+  border-radius:12px; padding:13px 16px; transition:all .28s ease;
+}
+.reveal-box:hover{border-color:var(--teal); background:#F0FDFA; transform:translateY(-2px);}
+.reveal-box .placeholder{
+  display:flex; align-items:center; justify-content:center; gap:9px;
+  color:#64748B; font-size:17.5px; font-weight:800; padding:5px 0;
+}
+.reveal-box .answer-content{display:none; animation:popFade .35s ease;}
+.reveal-box.revealed{
+  border:2px solid var(--ans); background:var(--ans-bg); cursor:default; transform:none;
+}
+.reveal-box.revealed.teal-theme{border-color:var(--teal); background:var(--teal-bg);}
+.reveal-box.revealed.amber-theme{border-color:var(--amber); background:var(--amber-bg);}
+.reveal-box.revealed .placeholder{display:none;}
+.reveal-box.revealed .answer-content{display:block;}
+
+.blank-chip{
+  display:inline-flex; align-items:center; justify-content:center;
+  min-width:135px; padding:2px 14px; margin:0 4px;
+  border-bottom:3px dashed var(--amber); background:var(--amber-bg);
+  color:#B45309; border-radius:8px; font-weight:900; cursor:pointer;
+  transition:.22s; vertical-align:middle;
+}
+.blank-chip:hover{background:#FEF3C7; transform:scale(1.04);}
+.blank-chip.revealed{
+  border-bottom:3px solid var(--teal); background:var(--teal-bg);
+  color:var(--ans); cursor:default; transform:none;
+}
+
+/* ===== الأزرار التفاعلية ===== */
+.action-btn{
+  background:linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+  color:#fff; border:none; padding:9px 20px; border-radius:11px;
+  font-family:'Cairo', sans-serif; font-size:15.5px; font-weight:800;
+  cursor:pointer; display:inline-flex; align-items:center; gap:7px;
+  box-shadow:0 5px 14px rgba(27,54,93,.2); transition:.2s;
+}
+.action-btn:hover{transform:translateY(-2px);}
+.action-btn.teal{background:linear-gradient(135deg, var(--teal) 0%, var(--teal-dark) 100%);}
+.action-btn.amber{background:linear-gradient(135deg, var(--amber-light) 0%, var(--amber) 100%);}
+.action-btn.ghost{background:#E2E8F0; color:var(--navy); box-shadow:none;}
+.action-btn.ghost:hover{background:#CBD5E1;}
+.action-btn.active-pill{background:var(--amber); color:#fff;}
+
+/* ===== الجداول التعليمية المنظمة ===== */
+table.edu-tbl{
+  width:100%; border-collapse:separate; border-spacing:0;
+  font-size:17px; border-radius:12px; overflow:hidden;
+  border:1.5px solid #CBD5E1;
+}
+table.edu-tbl th{
+  background:var(--navy); color:#fff; padding:11px 14px;
+  font-weight:800; border-bottom:2px solid var(--navy-dark);
+  border-left:1px solid rgba(255,255,255,.18); text-align:right;
+}
+table.edu-tbl th:last-child{border-left:none;}
+table.edu-tbl th.teal-th{background:var(--teal); border-bottom-color:var(--teal-dark);}
+table.edu-tbl td{
+  padding:11px 14px; border-bottom:1px solid #CBD5E1; border-left:1px solid #E2E8F0;
+  font-weight:700; background:#fff; vertical-align:middle; transition:background .2s, color .2s;
+  line-height:1.55;
+}
+table.edu-tbl td:last-child{border-left:none;}
+table.edu-tbl tbody tr:last-child td{border-bottom:none;}
+table.edu-tbl tbody tr:nth-child(even) td{background:#F8FAFC;}
+table.edu-tbl tr.active-row td{background:#FEF3C7 !important;}
+
+/* خلايا الفراغات القابلة للكشف بالواحدة */
+table.edu-tbl td.secret-cell{
+  cursor:pointer; position:relative; text-align:right;
+}
+table.edu-tbl td.secret-cell.center-cell{text-align:center;}
+table.edu-tbl td.secret-cell:not(.cell-revealed){
+  color:#94A3B8;
+}
+table.edu-tbl td.secret-cell:not(.cell-revealed):hover{
+  background:#E0F2FE !important; color:var(--ans);
+}
+table.edu-tbl td.secret-cell .cell-placeholder{
+  display:inline-flex; align-items:center; gap:6px;
+  background:#F1F5F9; border:1.5px dashed #94A3B8; color:#64748B;
+  padding:3px 12px; border-radius:8px; font-size:14.5px; font-weight:800;
+  transition:.2s;
+}
+table.edu-tbl td.secret-cell:hover .cell-placeholder{
+  border-color:var(--teal); background:var(--teal-bg); color:var(--teal-dark);
+}
+table.edu-tbl td.secret-cell.cell-revealed{
+  color:var(--ans); font-weight:800; cursor:default;
+  animation:popFade .3s ease;
+}
+
+/* ===== مختبر طيّ المقاسات A0 -> A4 ===== */
+.sheet-stage{
+  position:relative; width:100%; aspect-ratio:1.414 / 1; max-height:360px;
+  background:#fff; border:3px solid var(--navy); border-radius:6px;
+  box-shadow:0 12px 30px rgba(27,54,93,.14); overflow:hidden; margin:0 auto;
+}
+.fold-piece{
+  position:absolute; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  font-weight:900; transition:all .52s cubic-bezier(.34,1.35,.64,1);
+  border:2px solid transparent; opacity:0; transform:scale(0.92);
+}
+.fold-piece.visible{opacity:1; transform:scale(1);}
+.fold-piece.current-focus{box-shadow:inset 0 0 0 4px var(--amber); z-index:5; animation:pulseFocus 1.4s ease infinite;}
+.cut-line{position:absolute; z-index:20; pointer-events:none; opacity:0; transition:opacity .3s;}
+.cut-line.active{opacity:1;}
+.cut-line.v-cut{border-right:3px dashed var(--crimson); top:0; bottom:0;}
+.cut-line.h-cut{border-bottom:3px dashed var(--crimson); left:0; right:0;}
+
+.math-transform-bar{
+  display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap;
+  background:var(--navy); color:#fff; border-radius:12px; padding:11px 16px;
+  font-size:17.5px; font-weight:800; margin-top:10px;
+}
+.math-pill{background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.25); padding:3px 13px; border-radius:9px;}
+.math-pill.hl{background:var(--amber); border-color:var(--amber-light);}
+.math-pill.teal{background:var(--teal); border-color:#5EEAD4;}
+
+/* ===== الخزانة التفاعلية ثلاثية الأبعاد (التقويم المرحلي) ===== */
+.safe-scene{perspective:1300px; width:100%; max-width:430px; height:465px; margin:0 auto; position:relative;}
+.safe-body{
+  width:100%; height:100%; position:relative;
+  background:linear-gradient(145deg, #1E293B, #0F172A);
+  border-radius:22px; border:6px solid #334155;
+  box-shadow:0 24px 48px rgba(0,0,0,.38), inset 0 0 38px rgba(0,0,0,.7);
+}
+.safe-interior{
+  position:absolute; inset:14px; border-radius:14px;
+  background:radial-gradient(circle at center, #134E4A 0%, #0F2440 70%, #091322 100%);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:20px; text-align:center; overflow:hidden;
+}
+.next-lesson-folder{
+  background:linear-gradient(145deg, #FFFBEB, #FEF3C7);
+  border:3px solid var(--amber); border-radius:16px;
+  padding:22px 18px; width:92%; color:var(--navy);
+  box-shadow:0 16px 34px rgba(0,0,0,.45);
+  transform:scale(0.65) translateY(50px); opacity:0;
+  transition:all .85s cubic-bezier(.34,1.56,.64,1) .45s;
+}
+.safe-body.unlocked .next-lesson-folder{transform:scale(1) translateY(0); opacity:1;}
+.safe-door{
+  position:absolute; inset:0; border-radius:16px;
+  background:linear-gradient(145deg, #334155 0%, #1E293B 55%, #0F172A 100%);
+  border:4px solid #64748B; transform-origin:left center;
+  transition:transform 1.15s cubic-bezier(.4, 0, .2, 1);
+  display:flex; flex-direction:column; align-items:center; justify-content:space-between;
+  padding:20px; z-index:10; backface-visibility:hidden;
+}
+.safe-body.unlocked .safe-door{transform:rotateY(-118deg);}
+.safe-body.shake{animation:safeShake .45s ease;}
+
+.led-screen{
+  width:100%; background:#020617; border:3px solid #475569; border-radius:12px;
+  padding:11px 10px; display:flex; align-items:center; justify-content:center; gap:12px;
+  direction:ltr; box-shadow:inset 0 4px 12px rgba(0,0,0,.85);
+}
+.led-digit{
+  width:52px; height:56px; border-radius:8px; background:#0F172A;
+  border:2px solid #334155; color:#38BDF8; font-family:'Segoe UI', monospace;
+  font-size:32px; font-weight:900; display:flex; align-items:center; justify-content:center;
+}
+.led-digit.filled{border-color:var(--amber-light); color:var(--amber-light);}
+.led-digit.ok{border-color:#34D399; color:#34D399;}
+.led-digit.err{border-color:#F87171; color:#F87171;}
+
+.safe-wheel{
+  width:94px; height:94px; border-radius:50%;
+  background:radial-gradient(circle, #94A3B8 0%, #475569 55%, #1E293B 100%);
+  border:5px solid #CBD5E1; position:relative;
+  display:flex; align-items:center; justify-content:center;
+  transition:transform .8s cubic-bezier(.34,1.56,.64,1);
+}
+.safe-body.unlocked .safe-wheel{transform:rotate(270deg);}
+.wheel-spoke{position:absolute; width:80px; height:9px; background:#CBD5E1; border-radius:5px;}
+
+.riddle-card{background:#fff; border:2px solid var(--border); border-radius:13px; padding:10px 14px; transition:.22s;}
+.riddle-card.solved{border-color:var(--emerald); background:#ECFDF5;}
+.riddle-opts{display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;}
+.opt-btn{
+  background:#F1F5F9; color:var(--navy); border:1.5px solid #CBD5E1;
+  padding:5px 12px; border-radius:9px; font-family:'Cairo', sans-serif;
+  font-size:14.5px; font-weight:800; cursor:pointer; transition:.18s;
+}
+.opt-btn:hover{background:#E0F2FE; border-color:var(--ans);}
+.opt-btn.picked{background:var(--navy); color:#fff; border-color:var(--navy);}
+.opt-btn.picked-ok{background:var(--emerald); color:#fff; border-color:var(--emerald);}
+
+/* ===== النوافذ المنبثقة (التكبير ومدير الوسائط) ===== */
+.modal-backdrop{
+  position:fixed; inset:0; background:rgba(13,30,54,.92); z-index:500;
+  display:none; align-items:center; justify-content:center; padding:24px;
+  backdrop-filter:blur(6px);
+}
+.modal-backdrop.open{display:flex;}
+.modal-box{
+  background:#fff; border-radius:18px; max-width:860px; width:100%;
+  max-height:90vh; overflow-y:auto; padding:22px 26px;
+  box-shadow:0 24px 60px rgba(0,0,0,.45);
+}
+#lightboxImg{
+  max-width:94vw; max-height:86vh; object-fit:contain;
+  border-radius:10px; background:#fff; padding:8px; transition:transform .25s ease;
+}
+#lightboxPdf{
+  width:88vw; height:84vh; border:none; border-radius:10px; background:#fff; display:none;
+}
+
+@keyframes popFade{0%{opacity:0;transform:translateY(5px);}100%{opacity:1;transform:translateY(0);}}
+@keyframes pulseFocus{0%,100%{box-shadow:inset 0 0 0 4px var(--amber);}50%{box-shadow:inset 0 0 0 7px var(--amber-light);}}
+@keyframes safeShake{0%,100%{transform:translateX(0);}20%{transform:translateX(-11px);}40%{transform:translateX(11px);}60%{transform:translateX(-7px);}80%{transform:translateX(7px);}}
+
+@media (max-width:980px){
+  .slide{padding:56px 18px 22px; justify-content:flex-start;}
+  .grid-2, .grid-asym, .grid-asym-img{grid-template-columns:1fr;}
+  .stitle{font-size:24px;}
+  .media-frame.tall, .media-frame.med{height:310px;}
+  .navbtn{width:40px; height:40px; font-size:16px;}
+  #prevBtn{right:6px;} #nextBtn{left:6px;}
+}
+</style>
+</head>
+<body>
+
+<div id="progress-track"><div id="progress-fill"></div></div>
+
+<!-- أدوات مدمجة أعلى اليسار (بدون أشرطة علوية متداخلة) -->
+<div id="topbar">
+  <div class="top-tools">
+    <button class="hud-btn media-btn" id="openMediaBtn" title="إدراج صور (PNG/JPG) أو PDF أو فيديوهات">
+      <i class="fa-solid fa-photo-film"></i> <span>وسائط</span>
+    </button>
+    <button class="hud-btn reveal-all" id="revealSlideBtn" title="كشف الفراغ التالي بالواحدة (R)">
+      <i class="fa-solid fa-eye"></i> <span>كشف التالي</span>
+    </button>
+    <button class="hud-btn" id="soundBtn" title="الصوت"><i class="fa-solid fa-volume-high"></i></button>
+    <div class="hud-pill" title="اليسار للتالي • اليمين للسابق"><i class="fa-solid fa-layer-group" style="color:var(--teal);"></i> <span id="counter">1 / 15</span></div>
+    <button class="hud-btn" id="fsBtn" title="ملء الشاشة (F)"><i class="fa-solid fa-expand"></i></button>
+  </div>
+</div>
+
+<button class="navbtn" id="prevBtn" title="الشريحة السابقة (أو زر الفأرة الأيمن)"><i class="fa-solid fa-chevron-right"></i></button>
+<button class="navbtn" id="nextBtn" title="الشريحة التالية (أو زر الفأرة الأيسر)"><i class="fa-solid fa-chevron-left"></i></button>
+
+<div id="deck">
+
+<!-- =========================================================
+     SLIDE 0: الغلاف الرسمي (مطابق لترويسة الوثيقة)
+========================================================= -->
+<section class="slide dark blueprint-grid active" data-chapter="0">
+  <div class="grid-asym" style="max-width:1180px;">
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div style="color:#5EEAD4;font-size:18px;font-weight:800;line-height:1.7;">
+        وزارة التربية الوطنية<br>
+        <span style="color:var(--amber-light);">ثانوية: سنوسي / الفرابي / حدادي &nbsp;•&nbsp; المستوى: 1 ج.م.ع.تك</span>
+      </div>
+      <div style="display:inline-flex;align-items:center;gap:10px;background:rgba(13,148,136,.24);border:1.5px solid var(--teal);color:#99F6E4;padding:6px 18px;border-radius:99px;font-size:17px;font-weight:800;width:fit-content;">
+        <i class="fa-solid fa-compass-drafting"></i> المادة: هندسة ميكانيكية • الحجم الساعي: 02 ساعة
+      </div>
+      <h1 style="font-size:52px;font-weight:900;line-height:1.18;color:#fff;">
+        الوحدة 02: الرسم التقني
+      </h1>
+      <div style="font-size:34px;font-weight:900;color:var(--amber-light);margin-top:-6px;">
+        اتفاقيات التمثيل
+      </div>
+      <div style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-right:6px solid var(--amber-light);border-radius:14px;padding:15px 22px;">
+        <div style="font-size:20px;font-weight:800;color:#fff;margin-bottom:4px;">
+          <i class="fa-solid fa-book-bookmark" style="color:var(--amber-light);"></i> المشروع: <span style="color:#5EEAD4;">حامل الكتب الانضباطي</span>
+        </div>
+        <div style="font-size:17px;color:#CBD5E1;font-weight:700;">
+          الأستاذ: <b style="color:#fff;">رقاينية لؤي</b>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
+        <button class="action-btn amber" onclick="goNext()" style="font-size:18px;padding:11px 26px;">
+          <i class="fa-solid fa-play"></i> ابدأ العرض
+        </button>
+        <button class="action-btn teal" onclick="openMediaModal()" style="font-size:16px;padding:11px 20px;">
+          <i class="fa-solid fa-photo-film"></i> تحميل صور/فيديوهات المشروع
+        </button>
+      </div>
+    </div>
+
+    <!-- صورة المنتج الأصلية book_holder.jpg -->
+    <div>
+      <div class="media-frame med dark-frame" data-slot="book_holder"></div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 1: وضعية الانطلاق (حرفياً من الوثيقة)
+========================================================= -->
+<section class="slide" data-chapter="1">
+  <div class="slide-head">
+    <div>
+      <div class="kicker amber"><i class="fa-solid fa-bolt"></i> وضعية الانطلاق • 10 دقائق</div>
+      <h2 class="stitle">لغة واحدة لتجسيد «حامل الكتب»!</h2>
+    </div>
+    <div class="slide-badge amber">المشروع: حامل الكتب الانضباطي</div>
+  </div>
+
+  <div class="grid-asym">
+    <div class="card" style="background:var(--amber-bg);border:2px solid var(--amber);display:flex;flex-direction:column;gap:16px;">
+      <p style="font-size:21px;font-weight:700;line-height:1.85;color:var(--ink);">
+        بعد أن توصّلنا في وحدة المسعى التكنولوجي إلى فكرة <b style="color:var(--navy);">«حامل الكتب الانضباطي»</b> وعرفنا أن إنتاج <b>1000 نسخة</b> منه يتطلب مؤسسة منظمة، حان الآن دور <b style="color:var(--teal-dark);">المصلحة التقنية</b> لنقل شكل وأبعاد القطعتين بدقة إلى <b style="color:var(--navy);">ورشة التصنيع</b> (داخل الوطن أو في أي مصنع آخر بالعالم). لكننا لاحظنا من محاولاتنا اليدوية السابقة أن الوصف بالكلام أو الرسومات العشوائية يختلفان من شخص لآخر، ما يسبب التباساً وأخطاءً يستحيل معها صنع قطع متطابقة، حتى وإن استعملنا الحاسوب دون قواعد موحدة!
+      </p>
+
+      <div style="background:#fff;border-right:6px solid var(--amber);border-radius:12px;padding:14px 18px;">
+        <div style="font-size:21px;font-weight:900;color:var(--navy);">
+          • في رأيك، ما هي الوسيلة أو اللغة العالمية الموحدة التي يعتمدها المهندسون والتقنيون لتمثيل المنتوجات ونقل تفاصيلها بدقة دون أي لبس؟
+        </div>
+      </div>
+
+      <div class="reveal-box teal-theme" onclick="toggleReveal(this)">
+        <div class="placeholder"><i class="fa-solid fa-hand-pointer"></i> انقر لكشف الإجابة النموذجية</div>
+        <div class="answer-content" style="font-size:22px;font-weight:900;color:var(--ans);">
+          إنها لغة «الرسم التقني» (وسيلة اتصال تقنية مضبوطة بقواعد واتفاقيات تمثيل عالمية موحدة).
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+      <div class="media-frame med" data-slot="book_holder"></div>
+      <div style="font-size:18px;font-weight:900;color:var(--navy);">المشروع: حامل الكتب الانضباطي</div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 2: 1. مختلف الرسومات التقنية + تعريف الرسم التقني
+========================================================= -->
+<section class="slide" data-chapter="2">
+  <div class="slide-head">
+    <div>
+      <div class="kicker"><i class="fa-solid fa-drafting-compass"></i> 1. مختلف الرسومات التقنية • 40 دقيقة</div>
+      <h2 class="stitle">تعريف الرسم التقني ونشاط 01</h2>
+    </div>
+    <div class="slide-badge teal"><span class="ltr">Technical Drawing</span></div>
+  </div>
+
+  <div class="wrap" style="display:flex;flex-direction:column;gap:22px;">
+    <div class="card" style="border-top:6px solid var(--teal);padding:22px 26px;">
+      <div class="card-title" style="color:var(--teal-dark);font-size:24px;">
+        <i class="fa-solid fa-book-open"></i> الرسم التقني (<span class="ltr">Technical Drawing</span>)
+      </div>
+      <div class="reveal-box teal-theme" onclick="toggleReveal(this)">
+        <div class="placeholder"><i class="fa-solid fa-pen-nib"></i> انقر لإظهار التعريف</div>
+        <div class="answer-content" style="font-size:24px;font-weight:800;color:var(--navy);line-height:1.85;">
+          الرسم التقني هو وسيلة تعبير ضرورية وعامة لكل اتصال تقني؛ يترجم الفكر الإبداعي ويحدد المتطلبات بالتمثيل المبسط أو البياني بمقياس مناسب وفق قوانين موحدة بمواصفات دولية.
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="background:linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);color:#fff;border:none;padding:22px 26px;">
+      <div style="font-size:21px;font-weight:800;color:var(--amber-light);margin-bottom:16px;">
+        <i class="fa-solid fa-magnifying-glass"></i> نشاط 01: تأمل الرسومات الخمسة لمشروعنا «حامل الكتب الانضباطي»، واستنتج نوع كل رسم وتعريفه ومجال استعماله:
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;">
+        <button class="action-btn" style="flex-direction:column;padding:18px 10px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.22);" onclick="goTo(3)">
+          <span style="font-size:28px;color:var(--amber-light);font-weight:900;">1</span>
+          <span style="font-size:17px;">الرسم (1)</span>
+        </button>
+        <button class="action-btn" style="flex-direction:column;padding:18px 10px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.22);" onclick="goTo(4)">
+          <span style="font-size:28px;color:var(--amber-light);font-weight:900;">2</span>
+          <span style="font-size:17px;">الرسم (2)</span>
+        </button>
+        <button class="action-btn" style="flex-direction:column;padding:18px 10px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.22);" onclick="goTo(5)">
+          <span style="font-size:28px;color:var(--amber-light);font-weight:900;">3</span>
+          <span style="font-size:17px;">الرسم (3)</span>
+        </button>
+        <button class="action-btn" style="flex-direction:column;padding:18px 10px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.22);" onclick="goTo(6)">
+          <span style="font-size:28px;color:var(--amber-light);font-weight:900;">4</span>
+          <span style="font-size:17px;">الرسم (4)</span>
+        </button>
+        <button class="action-btn" style="flex-direction:column;padding:18px 10px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.22);" onclick="goTo(7)">
+          <span style="font-size:28px;color:var(--amber-light);font-weight:900;">5</span>
+          <span style="font-size:17px;">الرسم (5)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 3: نشاط 01 — الرسم (1): الرسم المنظوري
+========================================================= -->
+<section class="slide" data-chapter="2">
+  <div class="slide-head">
+    <div>
+      <div class="kicker"><i class="fa-solid fa-cube"></i> نشاط 01 • الرسم (1)</div>
+      <h2 class="stitle">تأمل الرسم (1) واستنتج نوعه وتعريفه ومجال استعماله</h2>
+    </div>
+    <div class="slide-badge">انقر على الرسم للتكبير</div>
+  </div>
+
+  <div class="grid-asym-img">
+    <div class="card" style="padding:12px;">
+      <div class="media-frame tall" data-slot="persp"></div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-tag" style="color:var(--teal);"></i> 1. نوع الرسم:</div>
+        <div class="reveal-box teal-theme" onclick="toggleReveal(this)">
+          <div class="placeholder"><i class="fa-solid fa-eye"></i> انقر لكشف نوع الرسم</div>
+          <div class="answer-content" style="font-size:25px;font-weight:900;color:var(--navy);">
+            1. الرسم المنظوري &nbsp;<span class="ltr" style="color:var(--teal);font-size:20px;">(Perspective Drawing)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-align-right" style="color:var(--ans);"></i> التعريف:</div>
+        <div class="reveal-box" onclick="toggleReveal(this)">
+          <div class="placeholder"><i class="fa-solid fa-pen"></i> انقر لكشف التعريف</div>
+          <div class="answer-content" style="font-size:20px;font-weight:800;color:var(--ans);line-height:1.8;">
+            تمثيل بياني للمنتج على مستوي بمنظر ثلاثي الأبعاد يسمح بالفهم السريع للشكل العام (أنواعه: مائل الإسقاط، واستحواري: متقايس الزوايا، متقايس الزاويتين، مختلف الزوايا).
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-bullseye" style="color:var(--amber);"></i> مجال الاستعمال:</div>
+        <div class="reveal-box amber-theme" onclick="toggleReveal(this)">
+          <div class="placeholder"><i class="fa-solid fa-lightbulb"></i> انقر لكشف مجال الاستعمال</div>
+          <div class="answer-content" style="font-size:21px;font-weight:800;color:#92400E;">
+            الأغراض الإشهارية.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 4: نشاط 01 — الرسم (2): الرسم المنظوري المفكك
+========================================================= -->
+<section class="slide" data-chapter="2">
+  <div class="slide-head">
+    <div>
+      <div class="kicker"><i class="fa-solid fa-cubes-stacked"></i> نشاط 01 • الرسم (2)</div>
+      <h2 class="stitle">تأمل الرسم (2) واستنتج نوعه وتعريفه ومجال استعماله</h2>
+    </div>
+    <div class="slide-badge">يدعم صورة أو فيديو تفكيك SolidWorks</div>
+  </div>
+
+  <div class="grid-asym-img">
+    <div class="card" style="padding:12px;">
+      <div class="media-frame tall" data-slot="exploded"></div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-tag" style="color:var(--teal);"></i> 2. نوع الرسم:</div>
+        <div class="reveal-box teal-theme" onclick="toggleReveal(this)">
+          <div class="placeholder"><i class="fa-solid fa-eye"></i> انقر لكشف نوع الرسم</div>
+          <div class="answer-content" style="font-size:25px;font-weight:900;color:var(--navy);">
+            2. الرسم المنظوري المفكك &nbsp;<span class="ltr" style="color:var(--teal);font-size:20px;">(Exploded View)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-align-right" style="color:var(--ans);"></i> التعريف:</div>
+        <div class="reveal-box" onclick="toggleReveal(this)">
+          <div class="placeholder"><i class="fa-solid fa-pen"></i> انقر لكشف التعريف</div>
+          <div class="answer-content" style="font-size:21px;font-weight:800;color:var(--ans);line-height:1.8;">
+            رسم منظوري لعناصر المنتج مفككة، يسهل فهم عناصر المنتج وتركيبه وصيانته.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-bullseye" style="color:var(--amber);"></i> مجال الاستعمال:</div>
+        <div class="reveal-box amber-theme" onclick="toggleReveal(this)">
+          <div class="placeholder"><i class="fa-solid fa-lightbulb"></i> انقر لكشف مجال الاستعمال</div>
+          <div class="answer-content" style="font-size:21px;font-weight:800;color:#92400E;">
+            دليل الاستعمال والتركيب.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 5: نشاط 01 — الرسم (3): الرسم التخطيطي الحركي
+========================================================= -->
+<section class="slide" data-chapter="2">
+  <div class="slide-head">
+    <div>
+      <div class="kicker"><i class="fa-solid fa-arrows-left-right"></i> نشاط 01 • الرسم (3)</div>
+      <h2 class="stitle">تأمل الرسم (3) واستنتج نوعه وتعريفه ومجال استعماله</h2>
+    </div>
+    <div class="slide-badge">يدعم صورة أو فيديو حركة</div>
+  </div>
+
+  <div class="grid-asym-img">
+    <div class="card" style="padding:12px;">
+      <div class="media-frame tall" data-slot="schematic"></div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-tag" style="color:var(--teal);"></i> 3. نوع الرسم:</div>
+        <div class="reveal-box teal-theme" onclick="toggleReveal(this)">
+          <div class="placeholder"><i class="fa-solid fa-eye"></i> انقر لكشف نوع الرسم</div>
+          <div class="answer-content" style="font-size:25px;font-weight:900;color:var(--navy);">
+            3. الرسم التخطيطي الحركي &nbsp;<span class="ltr" style="color:var(--teal);font-size:20px;">(Kinematic Diagram)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-align-right" style="color:var(--ans);"></i> التعريف:</div>
+        <div class="reveal-box" onclick="toggleReveal(this)">
+          <div class="placeholder"><i class="fa-solid fa-pen"></i> انقر لكشف التعريف</div>
+          <div class="answer-content" style="font-size:21px;font-weight:800;color:var(--ans);line-height:1.8;">
+            تمثيل بياني مبسط تُستعمل فيه رموز بيانية موحدة لتبيان الوظائف والعلاقات الحركية.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-bullseye" style="color:var(--amber);"></i> مجال الاستعمال:</div>
+        <div class="reveal-box amber-theme" onclick="toggleReveal(this)">
+          <div class="placeholder"><i class="fa-solid fa-lightbulb"></i> انقر لكشف مجال الاستعمال</div>
+          <div class="answer-content" style="font-size:21px;font-weight:800;color:#92400E;">
+            توضيح مبدأ اشتغال الجهاز بسرعة.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 6: نشاط 01 — الرسم (4): الرسم التجميعي
+========================================================= -->
+<section class="slide" data-chapter="2">
+  <div class="slide-head">
+    <div>
+      <div class="kicker"><i class="fa-solid fa-object-group"></i> نشاط 01 • الرسم (4)</div>
+      <h2 class="stitle">تأمل الرسم (4) واستنتج نوعه وتعريفه ومجال استعماله</h2>
+    </div>
+    <div class="slide-badge">انقر على الرسم لتكبيره بملء الشاشة</div>
+  </div>
+
+  <div class="grid-asym-img">
+    <div class="card" style="padding:12px;">
+      <div class="media-frame tall" data-slot="assembly"></div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-tag" style="color:var(--teal);"></i> 4. نوع الرسم:</div>
+        <div class="reveal-box teal-theme" onclick="toggleReveal(this)">
+          <div class="placeholder"><i class="fa-solid fa-eye"></i> انقر لكشف نوع الرسم</div>
+          <div class="answer-content" style="font-size:25px;font-weight:900;color:var(--navy);">
+            4. الرسم التجميعي &nbsp;<span class="ltr" style="color:var(--teal);font-size:20px;">(Assembly Drawing)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-align-right" style="color:var(--ans);"></i> التعريف:</div>
+        <div class="reveal-box" onclick="toggleReveal(this)">
+          <div class="placeholder"><i class="fa-solid fa-pen"></i> انقر لكشف التعريف</div>
+          <div class="answer-content" style="font-size:21px;font-weight:800;color:var(--ans);line-height:1.8;">
+            يمثل المنتوج بأكمله حسب العدد الضروري من المساقط لفهمه؛ تُرسم فيه كل العناصر بمقياس محدد ومرقّمة (<span class="ltr">1</span> و <span class="ltr">2</span>...) بدون تحديد للأبعاد.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-bullseye" style="color:var(--amber);"></i> مجال الاستعمال:</div>
+        <div class="reveal-box amber-theme" onclick="toggleReveal(this)">
+          <div class="placeholder"><i class="fa-solid fa-lightbulb"></i> انقر لكشف مجال الاستعمال</div>
+          <div class="answer-content" style="font-size:21px;font-weight:800;color:#92400E;">
+            فهم كيفية تركيب القطع معاً وتحديد دور كل عنصر داخل الجهاز.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 7: نشاط 01 — الرسم (5): الرسم التعريفي (للمسند)
+========================================================= -->
+<section class="slide" data-chapter="2">
+  <div class="slide-head">
+    <div>
+      <div class="kicker"><i class="fa-solid fa-ruler-combined"></i> نشاط 01 • الرسم (5)</div>
+      <h2 class="stitle">تأمل الرسم (5) واستنتج نوعه وتعريفه ومجال استعماله</h2>
+    </div>
+    <div class="slide-badge">انقر على الرسم لتكبيره بملء الشاشة</div>
+  </div>
+
+  <div class="grid-asym-img">
+    <div class="card" style="padding:12px;">
+      <div class="media-frame tall" data-slot="detail_slider"></div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-tag" style="color:var(--teal);"></i> 5. نوع الرسم:</div>
+        <div class="reveal-box teal-theme" onclick="toggleReveal(this)">
+          <div class="placeholder"><i class="fa-solid fa-eye"></i> انقر لكشف نوع الرسم</div>
+          <div class="answer-content" style="font-size:25px;font-weight:900;color:var(--navy);">
+            5. الرسم التعريفي (للمسند) &nbsp;<span class="ltr" style="color:var(--teal);font-size:20px;">(Detail Drawing)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-align-right" style="color:var(--ans);"></i> التعريف:</div>
+        <div class="reveal-box" onclick="toggleReveal(this)">
+          <div class="placeholder"><i class="fa-solid fa-pen"></i> انقر لكشف التعريف</div>
+          <div class="answer-content" style="font-size:21px;font-weight:800;color:var(--ans);line-height:1.8;">
+            تمثيل بياني دقيق بمقياس لعنصر واحد فقط من المنتج؛ يبين تفاصيل الشكل والأبعاد الدقيقة والمواصفات الهندسية وحالة السطح اللازمة لصنعه.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-bullseye" style="color:var(--amber);"></i> مجال الاستعمال:</div>
+        <div class="reveal-box amber-theme" onclick="toggleReveal(this)">
+          <div class="placeholder"><i class="fa-solid fa-lightbulb"></i> انقر لكشف مجال الاستعمال</div>
+          <div class="answer-content" style="font-size:21px;font-weight:800;color:#92400E;">
+            التصنيع الدقيق للقطعة داخل الورشة ومراقبة مطابقتها دون مجال للخطأ.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 8: الربط بالمشروع الناظم (حرفياً من وثيقتي التلميذ والأستاذ)
+========================================================= -->
+<section class="slide" data-chapter="2">
+  <div class="slide-head">
+    <div>
+      <div class="kicker amber"><i class="fa-solid fa-link"></i> خلاصة الفقرة 01</div>
+      <h2 class="stitle">خلاصة الربط بالمشروع الناظم</h2>
+    </div>
+    <div class="slide-badge amber">انقر على كل فراغ لإكماله</div>
+  </div>
+
+  <div class="wrap">
+    <div class="card" style="padding:36px 40px;border-right:8px solid var(--navy);background:#fff;">
+      <p style="font-size:28px;font-weight:800;line-height:2.45;color:var(--ink);">
+        لتوثيق <b style="color:var(--navy);">«حامل الكتب الانضباطي»</b> توثيقاً كاملاً لا نكتفي بنوع واحد، بل نستعمل
+        <span class="blank-chip" data-ans="المنظوري" onclick="revealBlank(this)">................</span>
+        للزبون، و
+        <span class="blank-chip" data-ans="المفكك" onclick="revealBlank(this)">................</span>
+        و
+        <span class="blank-chip" data-ans="التجميعي" onclick="revealBlank(this)">................</span>
+        للتركيب، و
+        <span class="blank-chip" data-ans="التعريفي" onclick="revealBlank(this)">................</span>
+        لتصنيع كل قطعة بدقة، و
+        <span class="blank-chip" data-ans="التخطيطي" onclick="revealBlank(this)">................</span>
+        لشرح طبيعة الحركة بين القطع.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 9: 2. عناصر التمثيل — نشاط 02 (تأمل الرسمين 4 و 5 مباشرة!)
+========================================================= -->
+<section class="slide" data-chapter="9">
+  <div class="slide-head" style="margin-bottom:10px;">
+    <div>
+      <div class="kicker"><i class="fa-solid fa-sliders"></i> 2. عناصر التمثيل • 60 دقيقة</div>
+      <h2 class="stitle">نشاط 02: تأمل الرسم التجميعي (4) والرسم التعريفي (5)</h2>
+    </div>
+    <div class="slide-badge teal">انقر على أي رسم لتكبيره وتفحّص تفاصيله</div>
+  </div>
+
+  <div class="wrap" style="display:flex;flex-direction:column;gap:14px;">
+    <div class="card" style="background:var(--amber-bg);border:2px solid var(--amber);padding:14px 20px;">
+      <p style="font-size:19.5px;font-weight:800;color:var(--ink);line-height:1.7;">
+        <span style="color:var(--amber);font-weight:900;">نشاط 02:</span>
+        تأمل بتمعّن <b>الرسم التجميعي (4)</b> لـ «حامل الكتب الانضباطي» و<b>الرسم التعريفي (5)</b> لقطعة «المسند»، ولاحظ بدقة كيفية تنظيم الورقة وحوافها والبيانات المدونة أسفلها، والعلاقة بين الأبعاد الحقيقية المسجلة وحجم الرسم على الورقة، وكذا تنوع أشكال وسُمك الخطوط المستعملة؛ لنستخلص معاً عناصر التمثيل الموحدة التالية:
+      </p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card" style="padding:10px;text-align:center;">
+        <div style="font-size:17px;font-weight:900;color:var(--navy);margin-bottom:6px;">4. الرسم التجميعي (<span class="ltr">Assembly Drawing</span>)</div>
+        <div class="media-frame med" data-slot="assembly"></div>
+      </div>
+      <div class="card" style="padding:10px;text-align:center;">
+        <div style="font-size:17px;font-weight:900;color:var(--navy);margin-bottom:6px;">5. الرسم التعريفي للمسند (<span class="ltr">Detail Drawing</span>)</div>
+        <div class="media-frame med" data-slot="detail_slider"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 10: 1. المقاسات ومكوناتها — أ. المقاسات (مختبر الطيّ التفاعلي A0 -> A4)
+========================================================= -->
+<section class="slide" data-chapter="10">
+  <div class="slide-head" style="margin-bottom:10px;">
+    <div>
+      <div class="kicker"><i class="fa-solid fa-scissors"></i> 1. المقاسات ومكوناتها (<span class="ltr">ISO 5457 / 7200 / 7573</span>)</div>
+      <h2 class="stitle">أ. المقاسات (<span class="ltr">Sheet Sizes</span>) — كيف تنطوي الورقة على 2؟</h2>
+    </div>
+    <div class="slide-badge amber">طيّ تفاعلي <span class="ltr">A0 → A4</span></div>
+  </div>
+
+  <div class="grid-asym">
+    <!-- ورقة A0 الحركية -->
+    <div class="card" style="padding:14px 18px;display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="action-btn active-pill" id="foldBtn0" onclick="setFoldStep(0)" style="padding:6px 13px;font-size:15px;"><span class="ltr">A0</span></button>
+          <button class="action-btn ghost" id="foldBtn1" onclick="setFoldStep(1)" style="padding:6px 13px;font-size:15px;"><span class="ltr">A1</span></button>
+          <button class="action-btn ghost" id="foldBtn2" onclick="setFoldStep(2)" style="padding:6px 13px;font-size:15px;"><span class="ltr">A2</span></button>
+          <button class="action-btn ghost" id="foldBtn3" onclick="setFoldStep(3)" style="padding:6px 13px;font-size:15px;"><span class="ltr">A3</span></button>
+          <button class="action-btn ghost" id="foldBtn4" onclick="setFoldStep(4)" style="padding:6px 13px;font-size:15px;"><span class="ltr">A4</span></button>
+        </div>
+        <div style="display:flex;gap:7px;">
+          <button class="action-btn teal" id="nextFoldBtn" onclick="nextFoldStep()" style="padding:6px 15px;font-size:15px;">
+            <i class="fa-solid fa-scissors"></i> اطوِ على 2
+          </button>
+          <button class="action-btn ghost" onclick="setFoldStep(0)" style="padding:6px 11px;font-size:15px;" title="إعادة من A0">
+            <i class="fa-solid fa-rotate-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <div style="padding:24px 46px 6px 10px;position:relative;">
+        <div style="position:absolute;top:0;right:46px;left:10px;text-align:center;font-size:15px;font-weight:900;color:var(--navy);">
+          <span class="ltr">1189 mm (A0)</span>
+        </div>
+        <div style="position:absolute;top:50%;right:-8px;transform:translateY(-50%) rotate(90deg);font-size:15px;font-weight:900;color:var(--navy);">
+          <span class="ltr">841 mm</span>
+        </div>
+
+        <div class="sheet-stage">
+          <div class="fold-piece visible current-focus" id="fp0" style="inset:0;background:#EFF6FF;color:var(--navy);border-color:var(--navy);">
+            <span class="ltr" style="font-size:44px;">A0</span>
+            <span class="ltr" style="font-size:20px;color:var(--teal-dark);">841 × 1189 mm</span>
+            <span style="font-size:17px;color:var(--muted);">1 m²</span>
+          </div>
+          <div class="fold-piece" id="fp1" style="top:0;right:0;width:50%;height:100%;background:#DBEAFE;color:var(--navy);border-left:3px solid var(--navy);">
+            <span class="ltr" style="font-size:38px;">A1</span>
+            <span class="ltr" style="font-size:17px;color:var(--ans);">594 × 841 mm</span>
+            <span style="font-size:15px;">1/2 m²</span>
+          </div>
+          <div class="fold-piece" id="fp2" style="top:0;left:0;width:50%;height:50%;background:#CCFBF1;color:var(--teal-dark);border-bottom:3px solid var(--teal);">
+            <span class="ltr" style="font-size:32px;">A2</span>
+            <span class="ltr" style="font-size:16px;">420 × 594 mm</span>
+            <span style="font-size:14px;">1/4 m²</span>
+          </div>
+          <div class="fold-piece" id="fp3" style="bottom:0;left:25%;width:25%;height:50%;background:#E0F2FE;color:var(--ans);border-left:3px solid var(--ans);">
+            <span class="ltr" style="font-size:26px;">A3</span>
+            <span class="ltr" style="font-size:13.5px;">297 × 420</span>
+            <span style="font-size:13px;">1/8 m²</span>
+          </div>
+          <div class="fold-piece" id="fp4a" style="bottom:25%;left:0;width:25%;height:25%;background:#F1F5F9;color:#475569;border-bottom:2.5px solid var(--amber);">
+            <span class="ltr" style="font-size:20px;">A4</span>
+          </div>
+          <div class="fold-piece" id="fp4" style="bottom:0;left:0;width:25%;height:25%;background:#FEF3C7;color:#B45309;">
+            <span class="ltr" style="font-size:24px;">A4</span>
+            <span class="ltr" style="font-size:12.5px;">210 × 297</span>
+          </div>
+
+          <div class="cut-line v-cut" id="cut1" style="left:50%;"></div>
+          <div class="cut-line h-cut" id="cut2" style="top:50%;right:50%;"></div>
+          <div class="cut-line v-cut" id="cut3" style="left:25%;top:50%;"></div>
+          <div class="cut-line h-cut" id="cut4" style="top:75%;right:75%;"></div>
+        </div>
+      </div>
+
+      <div class="math-transform-bar" id="foldMathBar">
+        <span class="math-pill teal">المقاس الأساسي <span class="ltr">A0</span></span>
+        <span>الطول <b class="ltr">1189 mm</b> • العرض <b class="ltr">841 mm</b> • المساحة <b class="ltr">1 m²</b></span>
+      </div>
+    </div>
+
+    <!-- التعريف + جدول المقاسات (يُملأ آلياً مع كل طيّة) -->
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card" style="padding:14px 16px;">
+        <div class="card-title" style="margin-bottom:7px;color:var(--teal-dark);">المقاسات (<span class="ltr">Sheet Sizes</span>)</div>
+        <div class="reveal-box teal-theme" onclick="toggleReveal(this)" style="padding:10px 14px;">
+          <div class="placeholder" style="font-size:16px;"><i class="fa-solid fa-eye"></i> انقر لإظهار التعريف</div>
+          <div class="answer-content" style="font-size:18px;font-weight:800;color:var(--navy);line-height:1.7;">
+            هي أوراق الرسم الموحدة المستطيلة الشكل؛ تُستنتج أبعادها انطلاقاً من المقاس الأساسي <b class="ltr">A0</b> (مساحته <span class="ltr">1 m²</span>) بتقسيم الطول في كل مرة على <b>2</b>.
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:14px 16px;">
+        <table class="edu-tbl" style="text-align:center;">
+          <thead>
+            <tr>
+              <th style="text-align:center;">المقاس</th>
+              <th class="teal-th" style="text-align:center;">الأبعاد (<span class="ltr">mm</span>)</th>
+              <th style="text-align:center;">المساحة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr id="frow0" class="active-row">
+              <td class="ltr" style="font-weight:900;color:var(--navy);">A0</td>
+              <td class="ltr" style="font-weight:900;color:var(--navy);">841 × 1189</td>
+              <td class="ltr">1 m²</td>
+            </tr>
+            <tr id="frow1" class="fold-clickable" style="cursor:pointer;" onclick="setFoldStep(1)">
+              <td class="ltr" style="font-weight:900;color:var(--navy);">A1</td>
+              <td class="ltr secret-cell center-cell" id="fdim1"><span class="cell-placeholder">انقر للطيّ</span></td>
+              <td class="ltr">1/2 m²</td>
+            </tr>
+            <tr id="frow2" class="fold-clickable" style="cursor:pointer;" onclick="setFoldStep(2)">
+              <td class="ltr" style="font-weight:900;color:var(--navy);">A2</td>
+              <td class="ltr secret-cell center-cell" id="fdim2"><span class="cell-placeholder">انقر للطيّ</span></td>
+              <td class="ltr">1/4 m²</td>
+            </tr>
+            <tr id="frow3" class="fold-clickable" style="cursor:pointer;" onclick="setFoldStep(3)">
+              <td class="ltr" style="font-weight:900;color:var(--navy);">A3</td>
+              <td class="ltr secret-cell center-cell" id="fdim3"><span class="cell-placeholder">انقر للطيّ</span></td>
+              <td class="ltr">1/8 m²</td>
+            </tr>
+            <tr id="frow4" class="fold-clickable" style="cursor:pointer;" onclick="setFoldStep(4)">
+              <td class="ltr" style="font-weight:900;color:#B45309;">A4</td>
+              <td class="ltr secret-cell center-cell" id="fdim4"><span class="cell-placeholder">انقر للطيّ</span></td>
+              <td class="ltr">1/16 m²</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 11: ب. مكونات المقاس A4 (مطابقة لمخطط وتعاريف الوثيقة)
+========================================================= -->
+<section class="slide" data-chapter="11">
+  <div class="slide-head" style="margin-bottom:10px;">
+    <div>
+      <div class="kicker"><i class="fa-solid fa-border-all"></i> 1. المقاسات ومكوناتها • ب. مكونات المقاس (<span class="ltr">Sheet Layout Elements</span>)</div>
+      <h2 class="stitle">مكونات المقاس <span class="ltr">A4</span> (الإطار، جدول التسجيل، جدول التعيينات)</h2>
+    </div>
+    <div class="slide-badge teal">بناء طبقي تفاعلي</div>
+  </div>
+
+  <div class="grid-asym">
+    <div style="display:flex;flex-direction:column;gap:11px;">
+      <div style="display:flex;gap:7px;flex-wrap:wrap;">
+        <button class="action-btn active-pill" id="compBtn1" onclick="showLayoutComp(1)">1. الإطار</button>
+        <button class="action-btn ghost" id="compBtn2" onclick="showLayoutComp(2)">2. جدول التسجيل</button>
+        <button class="action-btn ghost" id="compBtn3" onclick="showLayoutComp(3)">3. جدول التعيينات</button>
+        <button class="action-btn teal" id="compBtn4" onclick="showLayoutComp(4)">الكل معاً</button>
+      </div>
+
+      <div class="card" id="compCard1" style="border-right:6px solid var(--navy);padding:13px 16px;">
+        <div class="card-title" style="margin-bottom:6px;font-size:19px;">
+          الإطار (<span class="ltr" style="color:var(--teal);">Frame / Border — ISO 5457</span>)
+        </div>
+        <div class="reveal-box" onclick="toggleReveal(this)" style="padding:9px 13px;">
+          <div class="placeholder" style="font-size:15.5px;"><i class="fa-solid fa-eye"></i> انقر لكشف التعريف</div>
+          <div class="answer-content" style="font-size:17px;font-weight:700;color:var(--ink);line-height:1.65;">
+            خط مستمر عريض يحدد المساحة الخاصة بالرسم (بما فيها جدولا التسجيل والتعيينات)؛ يبعد بـ <b class="ltr" style="color:var(--ans);">10 mm</b> عن حواف الورقة إلا جهة الحفظ (اليمنى في الوثائق العربية) فتبعد بـ <b class="ltr" style="color:var(--amber);">20 mm</b> لتجميع وثائق الملف التقني.
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="compCard2" style="border-right:6px solid var(--amber);padding:13px 16px;">
+        <div class="card-title" style="margin-bottom:6px;font-size:19px;">
+          جدول التسجيل (<span class="ltr" style="color:var(--amber);">Title Block — ISO 7200</span>)
+        </div>
+        <div class="reveal-box amber-theme" onclick="toggleReveal(this)" style="padding:9px 13px;">
+          <div class="placeholder" style="font-size:15.5px;"><i class="fa-solid fa-eye"></i> انقر لكشف التعريف</div>
+          <div class="answer-content" style="font-size:17px;font-weight:700;color:var(--ink);line-height:1.65;">
+            هو بطاقة هوية للرسم؛ يوضع دائماً أسفل المقاس وعلى اليمين (ويأخذ كامل عرض الإطار في <span class="ltr">A4</span>)، ويتضمن معلومات الرسم (<b>العنوان، المقياس، المقاس، رمز الطريقة الأوروبية <span class="ltr">E</span></b>) ومعلومات الرسام (<b>الاسم، المؤسسة، التاريخ</b>).
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="compCard3" style="border-right:6px solid var(--teal);padding:13px 16px;">
+        <div class="card-title" style="margin-bottom:6px;font-size:19px;">
+          جدول التعيينات (<span class="ltr" style="color:var(--teal);">Item List / Parts List — ISO 7573</span>)
+        </div>
+        <div class="reveal-box teal-theme" onclick="toggleReveal(this)" style="padding:9px 13px;">
+          <div class="placeholder" style="font-size:15.5px;"><i class="fa-solid fa-eye"></i> انقر لكشف التعريف</div>
+          <div class="answer-content" style="font-size:17px;font-weight:700;color:var(--ink);line-height:1.65;">
+            يرفق كل <b>رسم تجميعي</b> لتعداد مكونات المنتوج (<b>الرقم، العدد، التسمية، المادة، الملاحظة</b>)؛ يوضع فوق جدول التسجيل ويُقرأ <b>من الأسفل إلى الأعلى ↑</b> (وفي وثيقة منفصلة يُقرأ من الأعلى إلى الأسفل).<br>
+            <span style="font-size:15.5px;color:#B45309;"><b>ملاحظة:</b> في الرسم التعريفي يُعوّض جدول التعيينات بخانة (المادة، السماحات العامة، وحالة السطوح العامة).</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- مخطط مكونات المقاس A4 (نفس المخطط المعتمد في الوثيقة بحركة طبقية) -->
+    <div class="card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;">
+      <svg viewBox="0 0 380 460" style="width:100%;max-height:455px;">
+        <rect x="46" y="28" width="256" height="398" fill="#fff" stroke="#64748B" stroke-width="2" stroke-dasharray="7 4" rx="2"/>
+        <text x="174" y="19" text-anchor="middle" fill="#475569" font-family="Cairo" font-size="14" font-weight="800">حافة الورقة (A4)</text>
+
+        <g id="layBorder" style="transition:opacity .45s;">
+          <rect x="64" y="46" width="206" height="362" fill="#F8FAFC" stroke="#1B365D" stroke-width="3.6"/>
+          <text x="167" y="160" text-anchor="middle" fill="#64748B" font-family="Cairo" font-size="20" font-weight="900">مساحة الرسم</text>
+          <rect x="92" y="76" width="132" height="30" rx="6" fill="#fff" stroke="#1B365D" stroke-width="1.6"/>
+          <text x="158" y="96" text-anchor="middle" fill="#1B365D" font-family="Cairo" font-size="13.5" font-weight="900">الإطار (Border)</text>
+          <line x1="224" y1="91" x2="266" y2="91" stroke="#1B365D" stroke-width="2"/>
+          <polygon points="268,91 258,86 258,96" fill="#1B365D"/>
+
+          <line x1="46" y1="210" x2="64" y2="210" stroke="#1B365D" stroke-width="2"/>
+          <text x="24" y="214" text-anchor="middle" fill="#1B365D" font-family="Segoe UI" font-size="12" font-weight="800">10 mm</text>
+          <line x1="167" y1="408" x2="167" y2="426" stroke="#1B365D" stroke-width="2"/>
+          <text x="167" y="446" text-anchor="middle" fill="#1B365D" font-family="Segoe UI" font-size="12.5" font-weight="800">10 mm</text>
+          <line x1="115" y1="28" x2="115" y2="46" stroke="#1B365D" stroke-width="2"/>
+          <text x="86" y="42" text-anchor="middle" fill="#1B365D" font-family="Segoe UI" font-size="11.5" font-weight="800">10 mm</text>
+
+          <rect x="270" y="46" width="32" height="362" fill="rgba(217,119,6,.16)"/>
+          <line x1="270" y1="210" x2="302" y2="210" stroke="#D97706" stroke-width="2.5"/>
+          <text x="340" y="206" text-anchor="middle" fill="#B45309" font-family="Segoe UI" font-size="14" font-weight="900">20 mm</text>
+          <text x="340" y="224" text-anchor="middle" fill="#B45309" font-family="Cairo" font-size="13" font-weight="900">جهة الحفظ</text>
+        </g>
+
+        <g id="layTitleBlock" style="opacity:0; transition:all .45s ease;">
+          <rect x="64" y="330" width="206" height="78" fill="#FFFBEB" stroke="#D97706" stroke-width="2.8"/>
+          <line x1="64" y1="369" x2="270" y2="369" stroke="#F59E0B" stroke-width="1.2"/>
+          <line x1="132" y1="330" x2="132" y2="408" stroke="#F59E0B" stroke-width="1.2"/>
+          <line x1="216" y1="330" x2="216" y2="408" stroke="#F59E0B" stroke-width="1.2"/>
+          <rect x="92" y="340" width="150" height="58" rx="8" fill="rgba(255,251,235,.95)" stroke="#D97706" stroke-width="1.5"/>
+          <text x="167" y="365" text-anchor="middle" fill="#B45309" font-family="Cairo" font-size="16" font-weight="900">جدول التسجيل</text>
+          <text x="167" y="387" text-anchor="middle" fill="#92400E" font-family="Segoe UI" font-size="12.5" font-weight="800">Title Block</text>
+        </g>
+
+        <g id="layPartsList" style="opacity:0; transition:all .45s ease;">
+          <rect x="64" y="246" width="206" height="84" fill="#F0FDFA" stroke="#0D9488" stroke-width="2.8"/>
+          <line x1="64" y1="274" x2="270" y2="274" stroke="#5EEAD4" stroke-width="1.3"/>
+          <line x1="64" y1="302" x2="270" y2="302" stroke="#5EEAD4" stroke-width="1.3"/>
+          <rect x="98" y="256" width="158" height="62" rx="8" fill="rgba(240,253,250,.95)" stroke="#0D9488" stroke-width="1.5"/>
+          <text x="177" y="283" text-anchor="middle" fill="#0F766E" font-family="Cairo" font-size="16" font-weight="900">جدول التعيينات</text>
+          <text x="177" y="305" text-anchor="middle" fill="#0D9488" font-family="Segoe UI" font-size="12" font-weight="800">Parts List / Item List</text>
+          <line x1="82" y1="318" x2="82" y2="262" stroke="#0D9488" stroke-width="3.5"/>
+          <polygon points="82,254 74,268 90,268" fill="#0D9488"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 12: 2. المقاييس (Scales — ISO 5455)
+========================================================= -->
+<section class="slide" data-chapter="12">
+  <div class="slide-head" style="margin-bottom:10px;">
+    <div>
+      <div class="kicker amber"><i class="fa-solid fa-up-right-and-down-left-from-center"></i> 2. المقاييس (<span class="ltr">Scales — ISO 5455</span>)</div>
+      <h2 class="stitle">المقاييس: النسبة بين الأبعاد المرسومة والحقيقية</h2>
+    </div>
+    <div class="slide-badge amber">انقر على كل صف لتجربته</div>
+  </div>
+
+  <div class="grid-asym">
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card" style="padding:14px 16px;">
+        <div class="reveal-box teal-theme" onclick="toggleReveal(this)" style="padding:11px 15px;">
+          <div class="placeholder"><i class="fa-solid fa-calculator"></i> انقر لإظهار تعريف المقياس والعلاقة</div>
+          <div class="answer-content">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+              <div style="font-size:18.5px;font-weight:800;color:var(--navy);flex:1;">
+                <b style="color:var(--teal-dark);">المقياس (<span class="ltr">Scale</span>):</b>
+                هو النسبة الموجودة بين الأبعاد المرسومة على الورقة والأبعاد الحقيقية للمنتج:
+              </div>
+              <div style="background:#fff;border:2px solid var(--teal);border-radius:10px;padding:7px 14px;display:inline-flex;align-items:center;gap:10px;font-weight:900;color:var(--navy);font-size:17px;">
+                <span>المقياس =</span>
+                <span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1.25;">
+                  <span style="border-bottom:2px solid var(--navy);padding:0 6px 2px;">الأبعاد المرسومة</span>
+                  <span style="padding:2px 6px 0;">الأبعاد الحقيقية</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- الجدول المطابق حرفياً لوثيقتي التلميذ والأستاذ (كل خلية تُكشف بالواحدة) -->
+      <div class="card" style="padding:12px 14px;">
+        <table class="edu-tbl">
+          <thead>
+            <tr>
+              <th style="width:30%;">نوع المقياس</th>
+              <th class="teal-th" style="width:27%;text-align:center;">الكتابة الموحدة</th>
+              <th style="width:43%;">مجال الاستعمال ومثال</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="active-row" id="scRow1">
+              <td class="secret-cell" id="scName1" data-ans="مقياس حقيقي &lt;span class='ltr' style='font-size:13px;color:var(--teal);'&gt;(Full Scale)&lt;/span&gt;" onclick="revealScaleCell(this, 'full', event)">
+                <span class="cell-placeholder"><i class="fa-solid fa-eye"></i> كشف النوع</span>
+              </td>
+              <td class="ltr" style="text-align:center;font-size:20px;font-weight:900;color:var(--navy);cursor:pointer;" onclick="setScaleMode('full')">1 : 1</td>
+              <td class="secret-cell" id="scEx1" data-ans="لرسم المنتوج بأبعاده الحقيقية (مثل: برغي، مقص أظافر)." onclick="revealScaleCell(this, 'full', event)">
+                <span class="cell-placeholder"><i class="fa-solid fa-eye"></i> كشف الاستعمال</span>
+              </td>
+            </tr>
+            <tr id="scRow2">
+              <td class="secret-cell" id="scName2" data-ans="مقياس تصغيري &lt;span class='ltr' style='font-size:13px;color:var(--teal);'&gt;(Reduction Scale)&lt;/span&gt;" onclick="revealScaleCell(this, 'red', event)">
+                <span class="cell-placeholder"><i class="fa-solid fa-eye"></i> كشف النوع</span>
+              </td>
+              <td class="ltr" style="text-align:center;font-size:18px;font-weight:900;color:var(--navy);cursor:pointer;" onclick="setScaleMode('red')">1:2 ، 1:3 ، 1:5 ...</td>
+              <td class="secret-cell" id="scEx2" data-ans="لرسم منتوج كبير بأبعاد مصغرة (مثل: سيارة، ثلاجة، حامل الكتب)." onclick="revealScaleCell(this, 'red', event)">
+                <span class="cell-placeholder"><i class="fa-solid fa-eye"></i> كشف الاستعمال</span>
+              </td>
+            </tr>
+            <tr id="scRow3">
+              <td class="secret-cell" id="scName3" data-ans="مقياس تكبيري &lt;span class='ltr' style='font-size:13px;color:var(--teal);'&gt;(Enlargement Scale)&lt;/span&gt;" onclick="revealScaleCell(this, 'enl', event)">
+                <span class="cell-placeholder"><i class="fa-solid fa-eye"></i> كشف النوع</span>
+              </td>
+              <td class="ltr" style="text-align:center;font-size:18px;font-weight:900;color:var(--navy);cursor:pointer;" onclick="setScaleMode('enl')">2:1 ، 5:1 ...</td>
+              <td class="secret-cell" id="scEx3" data-ans="لرسم منتوج صغير جداً بأبعاد مكبرة (مثل: مسنن ساعة يد، مبراة)." onclick="revealScaleCell(this, 'enl', event)">
+                <span class="cell-placeholder"><i class="fa-solid fa-eye"></i> كشف الاستعمال</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ملاحظة الوثيقة (مع فراغ تفاعلي مثل وثيقة التلميذ) -->
+      <div style="background:var(--amber-bg);border:2px solid var(--amber);border-radius:14px;padding:13px 18px;font-size:19px;font-weight:800;color:var(--navy);">
+        <b style="color:#B45309;">ملاحظة:</b> مهما يكن المقياس المستعمل، فإن الأبعاد
+        <span class="blank-chip" data-ans="الحقيقية" onclick="revealBlank(this)">.............</span>
+        للمنتج هي التي تُسجّل دائماً على الرسم.
+      </div>
+    </div>
+
+    <!-- محاكي بصري بسيط يوضح تغيّر الحجم المرسوم وثبات البُعد الحقيقي المسجل -->
+    <div class="card" style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+        <button class="action-btn active-pill" id="scBtnFull" onclick="setScaleMode('full')"><span class="ltr">1 : 1</span></button>
+        <button class="action-btn ghost" id="scBtnRed" onclick="setScaleMode('red')"><span class="ltr">1 : 2</span></button>
+        <button class="action-btn ghost" id="scBtnEnl" onclick="setScaleMode('enl')"><span class="ltr">2 : 1</span></button>
+      </div>
+
+      <div style="width:100%;height:265px;background:#F8FAFC;border:2px solid var(--navy);border-radius:14px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background-image:radial-gradient(#CBD5E1 1px, transparent 1px);background-size:16px 16px;">
+        <div id="scaleBoxWrap" style="transition:transform .5s cubic-bezier(.34,1.56,.64,1);transform:scale(1);display:flex;flex-direction:column;align-items:center;gap:10px;">
+          <div style="width:160px;height:56px;background:#DBEAFE;border:3px solid var(--navy);border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--navy);font-size:17px;">
+            قطعة (القاعدة)
+          </div>
+          <!-- خط البُعد الحقيقي الثابت دائماً -->
+          <div style="width:160px;display:flex;align-items:center;justify-content:space-between;position:relative;">
+            <div style="height:2px;background:var(--ans);flex:1;"></div>
+            <span class="ltr" style="background:var(--amber-bg);border:2px solid var(--amber);color:#B45309;padding:2px 12px;border-radius:7px;font-weight:900;font-size:17px;">100</span>
+            <div style="height:2px;background:var(--ans);flex:1;"></div>
+          </div>
+        </div>
+        <div id="scaleBadgeOverlay" style="position:absolute;top:10px;left:10px;background:var(--navy);color:#fff;padding:4px 14px;border-radius:99px;font-size:15px;font-weight:900;">
+          المقياس: <span class="ltr">1 : 1</span>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;text-align:center;">
+        <div style="background:#EFF6FF;border-radius:12px;padding:10px;border:1.5px solid #93C5FD;">
+          <div style="font-size:14px;font-weight:800;color:var(--muted);">الطول المرسوم على الورقة</div>
+          <div id="simDrawnVal" class="ltr" style="font-size:23px;font-weight:900;color:var(--ans);">100 mm</div>
+        </div>
+        <div style="background:var(--amber-bg);border-radius:12px;padding:10px;border:1.5px solid var(--amber);">
+          <div style="font-size:14px;font-weight:800;color:#92400E;">البُعد الحقيقي المسجل</div>
+          <div class="ltr" style="font-size:23px;font-weight:900;color:#B45309;">100 mm</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 13: 3. أنواع الخطوط الموحدة (ISO 128) + رسمك الأصلي للمعاينة!
+========================================================= -->
+<section class="slide" data-chapter="13">
+  <div class="slide-head" style="margin-bottom:10px;">
+    <div>
+      <div class="kicker"><i class="fa-solid fa-pen-ruler"></i> 3. أنواع الخطوط الموحدة (<span class="ltr">Line Types — ISO 128</span>)</div>
+      <h2 class="stitle">أنواع الخطوط الموحدة والكتابة الموحدة (<span class="ltr">ISO 3098</span>)</h2>
+    </div>
+    <div class="slide-badge teal">انقر على كل خانة لكشفها بالواحدة</div>
+  </div>
+
+  <div class="grid-asym">
+    <!-- الجدول المطابق حرفياً للوثيقة (كل خانة تُكشف بالواحدة) -->
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div class="card" style="padding:10px 12px;">
+        <table class="edu-tbl" style="font-size:15.5px;">
+          <thead>
+            <tr>
+              <th style="width:7%;text-align:center;">ر</th>
+              <th style="width:26%;">نوع الخط</th>
+              <th class="teal-th" style="width:21%;text-align:center;">التمثيل الموحد</th>
+              <th style="width:46%;">مجال الاستعمال</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="text-align:center;font-weight:900;">01</td>
+              <td class="secret-cell" data-ans="مستمر عريض" onclick="revealSingleCell(this, event)"><span class="cell-placeholder">كشف الاسم</span></td>
+              <td style="text-align:center;"><svg width="104" height="16"><line x1="4" y1="8" x2="100" y2="8" stroke="#1B365D" stroke-width="3.6"/></svg></td>
+              <td class="secret-cell" data-ans="الحدود والحواف الظاهرة، الأسهم." onclick="revealSingleCell(this, event)"><span class="cell-placeholder">كشف مجال الاستعمال</span></td>
+            </tr>
+            <tr>
+              <td style="text-align:center;font-weight:900;">02</td>
+              <td class="secret-cell" data-ans="متقطع رفيع" onclick="revealSingleCell(this, event)"><span class="cell-placeholder">كشف الاسم</span></td>
+              <td style="text-align:center;"><svg width="104" height="16"><line x1="4" y1="8" x2="100" y2="8" stroke="#1B365D" stroke-width="1.6" stroke-dasharray="8 4"/></svg></td>
+              <td class="secret-cell" data-ans="الحدود والحواف المخفية." onclick="revealSingleCell(this, event)"><span class="cell-placeholder">كشف مجال الاستعمال</span></td>
+            </tr>
+            <tr>
+              <td style="text-align:center;font-weight:900;">03</td>
+              <td class="secret-cell" data-ans="مستمر رفيع" onclick="revealSingleCell(this, event)"><span class="cell-placeholder">كشف الاسم</span></td>
+              <td style="text-align:center;"><svg width="104" height="16"><line x1="4" y1="8" x2="100" y2="8" stroke="#1B365D" stroke-width="1.4"/></svg></td>
+              <td class="secret-cell" data-ans="خطوط تحديد الأبعاد، التهشيرات، خطوط الترقيم، اللولبة الظاهرة." onclick="revealSingleCell(this, event)"><span class="cell-placeholder">كشف مجال الاستعمال</span></td>
+            </tr>
+            <tr>
+              <td style="text-align:center;font-weight:900;">04</td>
+              <td class="secret-cell" data-ans="مختلط رفيع بنقطة" onclick="revealSingleCell(this, event)"><span class="cell-placeholder">كشف الاسم</span></td>
+              <td style="text-align:center;"><svg width="104" height="16"><line x1="4" y1="8" x2="100" y2="8" stroke="#1B365D" stroke-width="1.5" stroke-dasharray="14 4 2 4"/></svg></td>
+              <td class="secret-cell" data-ans="محاور الدوران والتناظر." onclick="revealSingleCell(this, event)"><span class="cell-placeholder">كشف مجال الاستعمال</span></td>
+            </tr>
+            <tr>
+              <td style="text-align:center;font-weight:900;">05</td>
+              <td class="secret-cell" data-ans="مستمر رفيع مموّج / منكسر" onclick="revealSingleCell(this, event)"><span class="cell-placeholder">كشف الاسم</span></td>
+              <td style="text-align:center;"><svg width="104" height="16"><path d="M4,8 Q14,2 24,8 T44,8 T64,8 T84,8 T100,8" fill="none" stroke="#1B365D" stroke-width="1.5"/></svg></td>
+              <td class="secret-cell" data-ans="حدود المساقط الجزئية، حدود القطاعات والمقاطع المحلية." onclick="revealSingleCell(this, event)"><span class="cell-placeholder">كشف مجال الاستعمال</span></td>
+            </tr>
+            <tr>
+              <td style="text-align:center;font-weight:900;">06</td>
+              <td class="secret-cell" data-ans="مختلط عريض بنقطة" onclick="revealSingleCell(this, event)"><span class="cell-placeholder">كشف الاسم</span></td>
+              <td style="text-align:center;"><svg width="104" height="16"><line x1="4" y1="8" x2="100" y2="8" stroke="#1B365D" stroke-width="3.4" stroke-dasharray="14 4 2 4"/></svg></td>
+              <td class="secret-cell" data-ans="تعيين مستوي القطع (القطاعات والمقاطع)، تحديد معالجة السطوح." onclick="revealSingleCell(this, event)"><span class="cell-placeholder">كشف مجال الاستعمال</span></td>
+            </tr>
+            <tr>
+              <td style="text-align:center;font-weight:900;">07</td>
+              <td class="secret-cell" data-ans="مختلط رفيع بنقطتين" onclick="revealSingleCell(this, event)"><span class="cell-placeholder">كشف الاسم</span></td>
+              <td style="text-align:center;"><svg width="104" height="16"><line x1="4" y1="8" x2="100" y2="8" stroke="#1B365D" stroke-width="1.5" stroke-dasharray="12 3 2 3 2 3"/></svg></td>
+              <td class="secret-cell" data-ans="حدود القطع المجاورة، الوضعية القصوى للقطع المتحركة (انزلاق المسند داخل المجرى)." onclick="revealSingleCell(this, event)"><span class="cell-placeholder">كشف مجال الاستعمال</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ملاحظة الكتابة الموحدة حرفياً -->
+      <div class="card" style="background:var(--navy);color:#fff;border:none;padding:11px 16px;">
+        <p style="font-size:15.5px;font-weight:700;line-height:1.6;">
+          <b style="color:var(--amber-light);">ملاحظة حول الكتابة الموحدة (<span class="ltr">Lettering — ISO 3098</span>):</b>
+          تضمن الكتابة الموحدة مقروئية وتجانس البيانات داخل جدول التسجيل والأبعاد دون أي التباس عند القراءة أو الاستنساخ (يُطلع عليها في الكتاب المدرسي ص 21).
+        </p>
+      </div>
+    </div>
+
+    <!-- عرض مباشر لرسوماتك الأصلية (التجميعي / التعريفي) للمقارنة والتكبير -->
+    <div class="card" style="padding:12px;display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;gap:8px;justify-content:center;">
+        <button class="action-btn active-pill" id="refAsmBtn" onclick="switchLineRef('assembly')" style="padding:6px 14px;font-size:14.5px;">الرسم التجميعي (4)</button>
+        <button class="action-btn ghost" id="refDetBtn" onclick="switchLineRef('detail_slider')" style="padding:6px 14px;font-size:14.5px;">الرسم التعريفي (5)</button>
+      </div>
+      <div id="lineRefAsm"><div class="media-frame tall" data-slot="assembly"></div></div>
+      <div id="lineRefDet" style="display:none;"><div class="media-frame tall" data-slot="detail_slider"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 14: 3. تقويم مرحلي: تحدي فك الشيفرة والخزانة التفاعلية
+========================================================= -->
+<section class="slide" data-chapter="14">
+  <div class="slide-head" style="margin-bottom:10px;">
+    <div>
+      <div class="kicker amber"><i class="fa-solid fa-key"></i> 3. تقويم مرحلي • 10 دقائق</div>
+      <h2 class="stitle">تحدي فك الشيفرة لفتح خزانة الدرس القادم!</h2>
+    </div>
+    <div class="slide-badge amber">حلّ الألغاز الأربعة لتشكيل الرمز السري</div>
+  </div>
+
+  <div class="grid-asym">
+    <!-- الألغاز الأربعة (مطابقة حرفياً للوثيقة) -->
+    <div style="display:flex;flex-direction:column;gap:9px;">
+      <div style="background:var(--amber-bg);border:1.5px solid var(--amber);border-radius:12px;padding:9px 14px;font-size:15.5px;font-weight:800;color:var(--navy);">
+        <b style="color:#B45309;">السيناريو:</b> أغلق الأستاذ الخزانة على وثائق الحصة القادمة (<b>التمثيل الأورتوغرافي</b>) بقفل ذي <b>4 أرقام</b>. حلّ الألغاز الأربعة لفتحها:
+      </div>
+
+      <div class="riddle-card" id="ridCard0">
+        <div style="font-size:15.5px;font-weight:800;color:var(--navy);">
+          <span style="color:var(--amber);font-weight:900;">اللغز 01:</span>
+          أرسلتَ للعامل رسماً يحتوي على قطعة واحدة فقط (<b>المسند</b>) بأبعادها الدقيقة (<span class="ltr">285, Ø40...</span>) لتصنيعها. ما نوع هذا الرسم؟
+        </div>
+        <div class="riddle-opts">
+          <button class="opt-btn" onclick="pickRiddle(0, 1, this)">(1) رسم تجميعي</button>
+          <button class="opt-btn" onclick="pickRiddle(0, 2, this)">(2) رسم تعريفي</button>
+          <button class="opt-btn" onclick="pickRiddle(0, 3, this)">(3) رسم مفكك</button>
+        </div>
+      </div>
+
+      <div class="riddle-card" id="ridCard1">
+        <div style="font-size:15.5px;font-weight:800;color:var(--navy);">
+          <span style="color:var(--amber);font-weight:900;">اللغز 02:</span>
+          في الرسم التجميعي لـ «حامل الكتب»، واجهتَ حدود المجرى الداخلي المخفي الذي لا يُرى من الخارج. ما الخط المناسب لتمثيله؟
+        </div>
+        <div class="riddle-opts">
+          <button class="opt-btn" onclick="pickRiddle(1, 1, this)">(1) مستمر عريض</button>
+          <button class="opt-btn" onclick="pickRiddle(1, 2, this)">(2) مختلط رفيع بنقطة</button>
+          <button class="opt-btn" onclick="pickRiddle(1, 3, this)">(3) متقطع رفيع</button>
+        </div>
+      </div>
+
+      <div class="riddle-card" id="ridCard2">
+        <div style="font-size:15.5px;font-weight:800;color:var(--navy);">
+          <span style="color:var(--amber);font-weight:900;">اللغز 03:</span>
+          أردتَ رسم قطعة صغيرة جداً مضاعفةً مرتين (<span class="ltr">2:1</span>) لتتضح تفاصيلها على الورقة. ما نوع المقياس المستعمل؟
+        </div>
+        <div class="riddle-opts">
+          <button class="opt-btn" onclick="pickRiddle(2, 1, this)">(1) مقياس حقيقي</button>
+          <button class="opt-btn" onclick="pickRiddle(2, 2, this)">(2) مقياس تصغيري</button>
+          <button class="opt-btn" onclick="pickRiddle(2, 3, this)">(3) مقياس تكبيري</button>
+        </div>
+      </div>
+
+      <div class="riddle-card" id="ridCard3">
+        <div style="font-size:15.5px;font-weight:800;color:var(--navy);">
+          <span style="color:var(--amber);font-weight:900;">اللغز 04:</span>
+          أين نضع جدول التعيينات الذي يضم قائمة قطع «حامل الكتب الانضباطي»؟
+        </div>
+        <div class="riddle-opts">
+          <button class="opt-btn" onclick="pickRiddle(3, 1, this)">(1) فوق جدول التسجيل</button>
+          <button class="opt-btn" onclick="pickRiddle(3, 2, this)">(2) أعلى الورقة</button>
+          <button class="opt-btn" onclick="pickRiddle(3, 3, this)">(3) في الرسم التعريفي</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- الخزانة ثلاثية الأبعاد -->
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+      <div class="safe-scene">
+        <div class="safe-body" id="safeBody">
+          <!-- داخل الخزانة (يظهر عند الفتح) -->
+          <div class="safe-interior">
+            <canvas id="confettiCanvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
+            <div class="next-lesson-folder">
+              <div style="font-size:40px;color:var(--teal);margin-bottom:6px;"><i class="fa-solid fa-folder-open"></i></div>
+              <div style="font-size:15px;font-weight:800;color:var(--amber);margin-bottom:4px;">تم فتح الخزانة بنجاح!</div>
+              <div style="font-size:24px;font-weight:900;color:var(--navy);margin-bottom:6px;">الوحدة 03: التمثيل الأورتوغرافي</div>
+              <div style="font-size:16px;font-weight:700;color:var(--muted);line-height:1.6;">
+                الإسقاط العمودي • توزيع المساقط وفق الطريقة الأوروبية (<span class="ltr">E</span>) • خطوط التناسب
+              </div>
+            </div>
+          </div>
+
+          <!-- باب الخزانة المعدني -->
+          <div class="safe-door">
+            <div style="text-align:center;width:100%;">
+              <div style="color:#94A3B8;font-size:13.5px;font-weight:800;margin-bottom:6px;">
+                <i class="fa-solid fa-lock" id="safeLockIcon" style="color:var(--amber-light);margin-left:6px;"></i>
+                خزانة وثائق المصلحة التقنية
+              </div>
+              <div class="led-screen">
+                <div class="led-digit" id="pin0">-</div>
+                <div class="led-digit" id="pin1">-</div>
+                <div class="led-digit" id="pin2">-</div>
+                <div class="led-digit" id="pin3">-</div>
+              </div>
+            </div>
+
+            <div class="safe-wheel">
+              <div class="wheel-spoke"></div>
+              <div class="wheel-spoke" style="transform:rotate(60deg);"></div>
+              <div class="wheel-spoke" style="transform:rotate(120deg);"></div>
+              <div style="width:28px;height:28px;border-radius:50%;background:var(--amber-light);border:3px solid #fff;z-index:2;"></div>
+            </div>
+
+            <div style="width:100%;text-align:center;">
+              <div id="safeMsg" style="font-size:14.5px;font-weight:800;color:#CBD5E1;margin-bottom:10px;min-height:22px;">
+                اختر إجابات الألغاز الأربعة لتشكيل الرمز
+              </div>
+              <div style="display:flex;gap:8px;justify-content:center;">
+                <button class="action-btn amber" onclick="tryUnlockSafe()" style="padding:8px 18px;font-size:15.5px;">
+                  <i class="fa-solid fa-unlock-keyhole"></i> فتح الخزانة
+                </button>
+                <button class="action-btn ghost" onclick="resetSafe()" style="padding:8px 14px;font-size:15px;" title="إعادة تعيين">
+                  <i class="fa-solid fa-rotate-right"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<!-- =========================================================
+     نافذة التكبير بملء الشاشة للرسومات (Lightbox: صور + PDF)
+========================================================= -->
+<div class="modal-backdrop" id="lightboxModal" onclick="closeLightbox()">
+  <div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;" onclick="event.stopPropagation()">
+    <img id="lightboxImg" src="" alt="معاينة الرسم">
+    <iframe id="lightboxPdf" src="" title="معاينة ملف PDF"></iframe>
+    <div style="display:flex;gap:10px;">
+      <button class="action-btn teal" id="lbZoomInBtn" onclick="zoomLightbox(0.25)"><i class="fa-solid fa-magnifying-glass-plus"></i> تكبير</button>
+      <button class="action-btn ghost" id="lbZoomOutBtn" onclick="zoomLightbox(-0.25)"><i class="fa-solid fa-magnifying-glass-minus"></i> تصغير</button>
+      <button class="action-btn amber" onclick="closeLightbox()"><i class="fa-solid fa-xmark"></i> إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     مدير وسائط المشروع (إدراج PNG / JPG / PDF / MP4 مباشرة)
+========================================================= -->
+<div class="modal-backdrop" id="mediaModal" onclick="closeMediaModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--border);padding-bottom:10px;margin-bottom:14px;">
+      <h3 style="font-size:22px;font-weight:900;color:var(--navy);"><i class="fa-solid fa-photo-film" style="color:var(--amber);"></i> مدير رسومات وفيديوهات المشروع</h3>
+      <button class="action-btn ghost" onclick="closeMediaModal()" style="padding:6px 14px;"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <p style="font-size:15.5px;font-weight:700;color:var(--muted);margin-bottom:14px;line-height:1.7;">
+      <b>الطريقة 1 (مثل LaTeX):</b> ضع ملفاتك في <b>نفس مجلد ملف HTML</b> بصيغة (<span class="ltr">PNG / JPG / PDF / MP4</span>) ليتم استدعاؤها تلقائياً.<br>
+      <b>الطريقة 2 (الإدراج الفوري):</b> اختر مباشرةً أي ملف صورة (<span class="ltr">PNG / JPG</span>) أو مستند (<span class="ltr">PDF</span>) أو فيديو (<span class="ltr">MP4</span>) من جهازك لكل خانة:
+    </p>
+    <div id="mediaManagerRows" style="display:flex;flex-direction:column;gap:10px;"></div>
+  </div>
+</div>
+
+<input type="file" id="hiddenFilePicker" accept=".png,.jpg,.jpeg,.webp,.pdf,.mp4,.webm,image/*,application/pdf,video/*" style="display:none;">
+
+<script>
+/* =========================================================
+   1. إعداد ملفات المشروع الافتراضية (يدعم PNG / JPG / PDF / MP4)
+      يمكنك تغيير الامتداد هنا لأي ملف إلى .jpg أو .pdf أو .mp4 مباشرة
+========================================================= */
+const MEDIA_CONFIG = {
+  book_holder:   { label: 'صورة المنتج: حامل الكتب الانضباطي', src: 'book_holder.jpg',   type: 'image' },
+  persp:         { label: '1. الرسم المنظوري (PNG / JPG / PDF / MP4)',  src: 'persp.png',         type: 'image' },
+  exploded:      { label: '2. الرسم المنظوري المفكك (PNG / JPG / PDF / MP4)', src: 'exploded.png', type: 'image' },
+  schematic:     { label: '3. الرسم التخطيطي الحركي (PNG / JPG / PDF / MP4)', src: 'schematic.png', type: 'image' },
+  assembly:      { label: '4. الرسم التجميعي (PNG / JPG / PDF)',       src: 'assembly.png',      type: 'image' },
+  detail_slider: { label: '5. الرسم التعريفي للمسند (PNG / JPG / PDF)', src: 'detail_slider.png', type: 'image' }
+};
+
+let pendingSlotKey = null;
+
+function isVideoFile(name){ return /\.(mp4|webm|ogg)$/i.test(name); }
+function isPdfFile(name){ return /\.pdf$/i.test(name); }
+
+/* بناء وتحديث كل حاويات الوسائط المرتبطة بـ data-slot (صور PNG/JPG + PDF + فيديو) */
+function renderSlot(slotKey){
+  const cfg = MEDIA_CONFIG[slotKey];
+  const frames = document.querySelectorAll(`.media-frame[data-slot="${slotKey}"]`);
+  const isVid = cfg.type === 'video' || isVideoFile(cfg.src);
+  const isPdf = cfg.type === 'pdf' || isPdfFile(cfg.src);
+
+  frames.forEach(frame => {
+    frame.classList.remove('missing');
+    if(isVid){
+      frame.innerHTML = `
+        <video class="media-el" src="${cfg.src}" controls autoplay loop muted playsinline></video>
+        <div class="media-fallback">
+          <i class="fa-solid fa-film" style="font-size:38px;color:var(--amber);"></i>
+          <div style="font-size:17px;font-weight:900;">${cfg.label}</div>
+          <div style="font-size:14px;color:var(--muted);">ضع الملف <b class="ltr">${cfg.src}</b> بجانب العرض أو اختره الآن:</div>
+          <button class="action-btn amber" onclick="pickFileForSlot('${slotKey}')"><i class="fa-solid fa-upload"></i> اختيار PNG / JPG / PDF / فيديو</button>
+        </div>
+        <div class="media-toolbar">
+          <button class="mini-tool" onclick="pickFileForSlot('${slotKey}')"><i class="fa-solid fa-upload"></i> تغيير</button>
+        </div>
+      `;
+      const v = frame.querySelector('video');
+      v.onerror = () => frame.classList.add('missing');
+    } else if(isPdf){
+      frame.innerHTML = `
+        <iframe class="media-el pdf-el" src="${cfg.src}#toolbar=0&navpanes=0&view=Fit" title="${cfg.label}"></iframe>
+        <div class="media-toolbar">
+          <button class="mini-tool zoom-only" onclick="openLightbox('${cfg.src}', 'pdf')"><i class="fa-solid fa-magnifying-glass-plus"></i> تكبير PDF</button>
+          <button class="mini-tool" onclick="pickFileForSlot('${slotKey}')"><i class="fa-solid fa-upload"></i> استبدال</button>
+        </div>
+      `;
+    } else {
+      frame.innerHTML = `
+        <img class="media-el" src="${cfg.src}" alt="${cfg.label}" onclick="openLightbox('${cfg.src}', 'image')">
+        <div class="media-fallback">
+          <i class="fa-regular fa-image" style="font-size:40px;color:var(--teal);"></i>
+          <div style="font-size:17px;font-weight:900;">${cfg.label}</div>
+          <div style="font-size:14px;color:var(--muted);">ضع الملف <b class="ltr">${cfg.src}</b> في نفس المجلد أو أدرج ملف <b class="ltr">PNG / JPG / PDF / MP4</b> مباشرة:</div>
+          <button class="action-btn teal" onclick="pickFileForSlot('${slotKey}')"><i class="fa-solid fa-upload"></i> إدراج ملف (PNG / JPG / PDF / فيديو)</button>
+        </div>
+        <div class="media-toolbar">
+          <button class="mini-tool zoom-only" onclick="openLightbox('${cfg.src}', 'image')"><i class="fa-solid fa-magnifying-glass-plus"></i> تكبير</button>
+          <button class="mini-tool" onclick="pickFileForSlot('${slotKey}')"><i class="fa-solid fa-upload"></i> استبدال</button>
+        </div>
+      `;
+      const img = frame.querySelector('img');
+      /* تجربة تلقائية لامتداد .jpg في حال لم يوجد .png */
+      img.onerror = () => {
+        if(!img.dataset.triedJpg && /\.png$/i.test(cfg.src)){
+          img.dataset.triedJpg = '1';
+          img.src = cfg.src.replace(/\.png$/i, '.jpg');
+        } else {
+          frame.classList.add('missing');
+        }
+      };
+    }
+  });
+}
+
+function renderAllSlots(){
+  Object.keys(MEDIA_CONFIG).forEach(renderSlot);
+}
+
+function pickFileForSlot(slotKey){
+  pendingSlotKey = slotKey;
+  const picker = document.getElementById('hiddenFilePicker');
+  picker.value = '';
+  picker.click();
+}
+
+document.getElementById('hiddenFilePicker').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if(!file || !pendingSlotKey) return;
+  const objUrl = URL.createObjectURL(file);
+  MEDIA_CONFIG[pendingSlotKey].src = objUrl;
+  if(file.type === 'application/pdf' || /\.pdf$/i.test(file.name)){
+    MEDIA_CONFIG[pendingSlotKey].type = 'pdf';
+  } else if(file.type.startsWith('video/') || isVideoFile(file.name)){
+    MEDIA_CONFIG[pendingSlotKey].type = 'video';
+  } else {
+    MEDIA_CONFIG[pendingSlotKey].type = 'image';
+  }
+  MEDIA_CONFIG[pendingSlotKey].fileName = file.name;
+  renderSlot(pendingSlotKey);
+  buildMediaModalRows();
+  playTone(700, 0.1, 'triangle', 0.08);
+});
+
+function buildMediaModalRows(){
+  const box = document.getElementById('mediaManagerRows');
+  box.innerHTML = Object.entries(MEDIA_CONFIG).map(([key, cfg]) => `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;background:#F8FAFC;border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;flex-wrap:wrap;">
+      <div>
+        <div style="font-size:16px;font-weight:900;color:var(--navy);">${cfg.label}</div>
+        <div style="font-size:13.5px;color:var(--teal-dark);font-weight:700;">الملف: <span class="ltr">${cfg.fileName || cfg.src}</span></div>
+      </div>
+      <button class="action-btn teal" style="padding:7px 14px;font-size:14px;" onclick="pickFileForSlot('${key}')">
+        <i class="fa-solid fa-folder-open"></i> رفع PNG / JPG / PDF / فيديو
+      </button>
+    </div>
+  `).join('');
+}
+
+function openMediaModal(){ buildMediaModalRows(); document.getElementById('mediaModal').classList.add('open'); }
+function closeMediaModal(){ document.getElementById('mediaModal').classList.remove('open'); }
+document.getElementById('openMediaBtn').addEventListener('click', (e) => { e.stopPropagation(); openMediaModal(); });
+
+/* نافذة التكبير Lightbox (تدعم الصور وملفات PDF) */
+let lbScale = 1;
+function openLightbox(src, type = 'image'){
+  lbScale = 1;
+  const img = document.getElementById('lightboxImg');
+  const pdf = document.getElementById('lightboxPdf');
+  const zIn = document.getElementById('lbZoomInBtn');
+  const zOut = document.getElementById('lbZoomOutBtn');
+  if(type === 'pdf'){
+    img.style.display = 'none';
+    pdf.src = src + '#view=Fit';
+    pdf.style.display = 'block';
+    zIn.style.display = 'none';
+    zOut.style.display = 'none';
+  } else {
+    pdf.style.display = 'none';
+    pdf.src = '';
+    img.src = src;
+    img.style.transform = 'scale(1)';
+    img.style.display = 'block';
+    zIn.style.display = 'inline-flex';
+    zOut.style.display = 'inline-flex';
+  }
+  document.getElementById('lightboxModal').classList.add('open');
+}
+function zoomLightbox(delta){
+  lbScale = Math.max(0.75, Math.min(2.75, lbScale + delta));
+  document.getElementById('lightboxImg').style.transform = `scale(${lbScale})`;
+}
+function closeLightbox(){
+  document.getElementById('lightboxModal').classList.remove('open');
+  document.getElementById('lightboxPdf').src = '';
+}
+
+/* =========================================================
+   2. المؤثرات الصوتية وملء الشاشة
+========================================================= */
+let soundEnabled = true;
+let audioCtx = null;
+
+function getAudioCtx(){
+  if(!audioCtx){
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if(Ctx) audioCtx = new Ctx();
+  }
+  if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function playTone(freq = 520, duration = 0.08, type = 'sine', volume = 0.08){
+  if(!soundEnabled) return;
+  try{
+    const ctx = getAudioCtx();
+    if(!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    gain.gain.setValueAtTime(volume, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + duration);
+  }catch(_){}
+}
+
+function playSuccessChord(){
+  [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+    setTimeout(() => playTone(f, 0.24, 'triangle', 0.1), idx * 95);
+  });
+}
+
+function playErrorBuzz(){
+  playTone(170, 0.18, 'sawtooth', 0.08);
+  setTimeout(() => playTone(135, 0.22, 'sawtooth', 0.08), 140);
+}
+
+document.getElementById('soundBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  soundEnabled = !soundEnabled;
+  const icon = document.querySelector('#soundBtn i');
+  icon.className = soundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
+  if(soundEnabled) playTone(600, 0.07, 'sine', 0.07);
+});
+
+document.getElementById('fsBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  try{
+    if(!document.fullscreenElement){
+      document.documentElement.requestFullscreen();
+    } else {
+      document.exitFullscreen();
+    }
+  }catch(_){}
+});
+
+document.addEventListener('fullscreenchange', () => {
+  const icon = document.querySelector('#fsBtn i');
+  icon.className = document.fullscreenElement ? 'fa-solid fa-compress' : 'fa-solid fa-expand';
+});
+
+/* =========================================================
+   3. محرك التنقل بين الشرائح (لوحة المفاتيح + أزرار الفأرة اليسار للتالي واليمين للسابق)
+========================================================= */
+const slides = Array.from(document.querySelectorAll('.slide'));
+const TOTAL = slides.length;
+let current = 0;
+
+function updateUI(){
+  slides.forEach((s, i) => s.classList.toggle('active', i === current));
+  document.getElementById('progress-fill').style.width = ((current + 1) / TOTAL * 100) + '%';
+  document.getElementById('counter').textContent = (current + 1) + ' / ' + TOTAL;
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').disabled = current === TOTAL - 1;
+}
+function goTo(idx){ if(idx >= 0 && idx < TOTAL){ current = idx; updateUI(); playTone(440, 0.05, 'sine', 0.04); } }
+function goNext(){ if(current < TOTAL - 1) goTo(current + 1); }
+function goPrev(){ if(current > 0) goTo(current - 1); }
+
+document.getElementById('nextBtn').addEventListener('click', (e) => { e.stopPropagation(); goNext(); });
+document.getElementById('prevBtn').addEventListener('click', (e) => { e.stopPropagation(); goPrev(); });
+
+/* التنقل بأزرار الفأرة: الزر الأيسر ينتقل للصفحة الموالية، والزر الأيمن يعود للصفحة السابقة */
+document.addEventListener('click', (e) => {
+  if(e.button !== 0) return;
+  if(document.querySelector('.modal-backdrop.open')) return;
+  /* استثناء العناصر التفاعلية حتى لا يتعارض الكشف أو النقر مع الانتقال */
+  if(e.target.closest('button, a, input, select, textarea, video, iframe, .reveal-box, .blank-chip, .secret-cell, .fold-clickable, .top-tools, .navbtn, .media-toolbar, img.media-el, [onclick]')) return;
+  goNext();
+});
+
+document.addEventListener('contextmenu', (e) => {
+  e.preventDefault();
+  if(document.querySelector('.modal-backdrop.open')){
+    closeLightbox();
+    closeMediaModal();
+    return;
+  }
+  goPrev();
+});
+
+document.addEventListener('keydown', (e) => {
+  if(e.key === 'Escape'){ closeLightbox(); closeMediaModal(); return; }
+  if(e.key === 'ArrowLeft' || e.key === 'PageDown'){ e.preventDefault(); goNext(); }
+  else if(e.key === 'ArrowRight' || e.key === 'PageUp'){ e.preventDefault(); goPrev(); }
+  else if(e.key.toLowerCase() === 'f'){ document.getElementById('fsBtn').click(); }
+  else if(e.key.toLowerCase() === 'r'){ revealNextOneInSlide(); }
+});
+
+/* =========================================================
+   4. كشف الإجابات بالواحدة (فراغاً تلو الآخر)
+========================================================= */
+function toggleReveal(el){
+  if(!el.classList.contains('revealed')){
+    el.classList.add('revealed');
+    playTone(660, 0.1, 'triangle', 0.09);
+  }
+}
+function revealBlank(el){
+  if(!el.classList.contains('revealed')){
+    el.textContent = el.dataset.ans;
+    el.classList.add('revealed');
+    playTone(720, 0.09, 'triangle', 0.09);
+  }
+}
+/* كشف خلية واحدة فقط في الجدول (وليس خليتين معاً) */
+function revealSingleCell(td, ev){
+  if(ev) ev.stopPropagation();
+  if(!td.classList.contains('cell-revealed')){
+    td.innerHTML = td.dataset.ans;
+    td.classList.add('cell-revealed');
+    playTone(620, 0.08, 'triangle', 0.08);
+  }
+  const tbody = td.closest('tbody');
+  if(tbody){
+    tbody.querySelectorAll('tr').forEach(r => r.classList.remove('active-row'));
+    td.parentElement.classList.add('active-row');
+  }
+}
+/* كشف خلية واحدة فقط في جدول المقاييس + تشغيل المحاكي البصري دون كشف الخلية المجاورة */
+function revealScaleCell(td, mode, ev){
+  if(ev) ev.stopPropagation();
+  setScaleMode(mode);
+  if(!td.classList.contains('cell-revealed')){
+    td.innerHTML = td.dataset.ans;
+    td.classList.add('cell-revealed');
+    playTone(650, 0.09, 'triangle', 0.08);
+  }
+}
+function switchLineRef(slot){
+  const isAsm = slot === 'assembly';
+  document.getElementById('lineRefAsm').style.display = isAsm ? 'block' : 'none';
+  document.getElementById('lineRefDet').style.display = isAsm ? 'none' : 'block';
+  document.getElementById('refAsmBtn').className = isAsm ? 'action-btn active-pill' : 'action-btn ghost';
+  document.getElementById('refDetBtn').className = !isAsm ? 'action-btn active-pill' : 'action-btn ghost';
+}
+
+/* زر «كشف التالي» أو المفتاح R يكشف عنصراً واحداً فقط في كل نقرة */
+function revealNextOneInSlide(){
+  const s = slides[current];
+  /* في شريحة المقاسات: نطوي خطوة واحدة فقط في كل مرة بعد كشف التعريف */
+  const nextBox = s.querySelector('.reveal-box:not(.revealed)');
+  if(nextBox){ toggleReveal(nextBox); return; }
+
+  if(current === 10 && foldStep < 4){
+    setFoldStep(foldStep + 1);
+    return;
+  }
+
+  const nextBlank = s.querySelector('.blank-chip:not(.revealed)');
+  if(nextBlank){ revealBlank(nextBlank); return; }
+
+  const nextCell = s.querySelector('td.secret-cell:not(.cell-revealed)');
+  if(nextCell && nextCell.dataset.ans){
+    if(current === 12){
+      const rowId = nextCell.parentElement.id;
+      const mode = rowId === 'scRow1' ? 'full' : (rowId === 'scRow2' ? 'red' : 'enl');
+      revealScaleCell(nextCell, mode);
+    } else {
+      revealSingleCell(nextCell);
+    }
+    return;
+  }
+}
+document.getElementById('revealSlideBtn').addEventListener('click', (e) => { e.stopPropagation(); revealNextOneInSlide(); });
+
+/* =========================================================
+   5. مختبر طيّ المقاسات A0 -> A4 (Slide 10)
+========================================================= */
+let foldStep = 0;
+const foldInfo = [
+  { dims:'', html:'<span class="math-pill teal">المقاس الأساسي <span class="ltr">A0</span></span> <span>الطول <b class="ltr">1189 mm</b> • العرض <b class="ltr">841 mm</b> • المساحة <b class="ltr">1 m²</b></span>' },
+  { dims:'594 × 841', html:'<span class="math-pill hl"><span class="ltr">A0 → A1</span></span> <span><b class="ltr">1189 ÷ 2 = 594</b> والعرض <b class="ltr">841</b> يصبح طولاً • المساحة <b class="ltr">1/2 m²</b></span>' },
+  { dims:'420 × 594', html:'<span class="math-pill hl"><span class="ltr">A1 → A2</span></span> <span><b class="ltr">841 ÷ 2 = 420</b> والعرض <b class="ltr">594</b> يصبح طولاً • المساحة <b class="ltr">1/4 m²</b></span>' },
+  { dims:'297 × 420', html:'<span class="math-pill hl"><span class="ltr">A2 → A3</span></span> <span><b class="ltr">594 ÷ 2 = 297</b> والعرض <b class="ltr">420</b> يصبح طولاً • المساحة <b class="ltr">1/8 m²</b></span>' },
+  { dims:'210 × 297', html:'<span class="math-pill teal"><span class="ltr">A3 → A4</span></span> <span><b class="ltr">420 ÷ 2 = 210</b> والعرض <b class="ltr">297</b> يصبح طولاً • المساحة <b class="ltr">1/16 m²</b></span>' }
+];
+function setFoldStep(step){
+  foldStep = step;
+  playTone(400 + step * 95, 0.11, 'triangle', 0.09);
+  for(let i = 0; i <= 4; i++){
+    const b = document.getElementById('foldBtn' + i);
+    b.className = (i === step) ? 'action-btn active-pill' : 'action-btn ghost';
+    b.style.padding = '6px 13px'; b.style.fontSize = '15px';
+  }
+  ['fp0','fp1','fp2','fp3','fp4'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    el.classList.toggle('visible', i <= step);
+    el.classList.toggle('current-focus', i === step);
+  });
+  document.getElementById('fp4a').classList.toggle('visible', step >= 4);
+  for(let c = 1; c <= 4; c++) document.getElementById('cut' + c).classList.toggle('active', c === step);
+  for(let r = 0; r <= 4; r++){
+    const row = document.getElementById('frow' + r);
+    row.classList.toggle('active-row', r === step);
+    if(r >= 1){
+      const cell = document.getElementById('fdim' + r);
+      if(r <= step){
+        cell.textContent = foldInfo[r].dims;
+        cell.classList.add('cell-revealed');
+      } else {
+        cell.innerHTML = '<span class="cell-placeholder">انقر للطيّ</span>';
+        cell.classList.remove('cell-revealed');
+      }
+    }
+  }
+  document.getElementById('foldMathBar').innerHTML = foldInfo[step].html;
+  document.getElementById('nextFoldBtn').innerHTML = step < 4
+    ? '<i class="fa-solid fa-scissors"></i> اطوِ على 2'
+    : '<i class="fa-solid fa-rotate-right"></i> إعادة من A0';
+}
+function nextFoldStep(){ setFoldStep(foldStep < 4 ? foldStep + 1 : 0); }
+
+/* =========================================================
+   6. بناء مكونات المقاس A4 (Slide 11 — بناء المخطط دون كشف جماعي للنصوص)
+========================================================= */
+function showLayoutComp(n){
+  for(let i = 1; i <= 4; i++){
+    const b = document.getElementById('compBtn' + i);
+    b.className = (i === n) ? 'action-btn active-pill' : (i === 4 ? 'action-btn teal' : 'action-btn ghost');
+  }
+  document.getElementById('layBorder').style.opacity = '1';
+  document.getElementById('layTitleBlock').style.opacity = (n >= 2) ? '1' : '0';
+  document.getElementById('layPartsList').style.opacity = (n >= 3) ? '1' : '0';
+  for(let c = 1; c <= 3; c++){
+    const card = document.getElementById('compCard' + c);
+    card.style.boxShadow = (n === c || n === 4) ? '0 0 0 3px var(--amber)' : '0 10px 26px rgba(27,54,93,.07)';
+  }
+  playTone(500 + n * 75, 0.1, 'triangle', 0.08);
+}
+
+/* =========================================================
+   7. محاكي المقاييس (Slide 12 — يحرك النموذج دون كشف خليتين معاً)
+========================================================= */
+const scaleData = {
+  full: { row:1, btn:'scBtnFull', scale:1.0,  badge:'المقياس: <span class="ltr">1 : 1</span>', drawn:'100 mm' },
+  red:  { row:2, btn:'scBtnRed',  scale:0.62, badge:'المقياس: <span class="ltr">1 : 2</span>', drawn:'50 mm'  },
+  enl:  { row:3, btn:'scBtnEnl',  scale:1.38, badge:'المقياس: <span class="ltr">2 : 1</span>', drawn:'200 mm' }
+};
+function setScaleMode(mode){
+  const d = scaleData[mode];
+  document.getElementById('scaleBoxWrap').style.transform = `scale(${d.scale})`;
+  document.getElementById('scaleBadgeOverlay').innerHTML = d.badge;
+  document.getElementById('simDrawnVal').textContent = d.drawn;
+  ['scBtnFull','scBtnRed','scBtnEnl'].forEach(id => {
+    document.getElementById(id).className = (id === d.btn) ? 'action-btn active-pill' : 'action-btn ghost';
+  });
+  for(let i = 1; i <= 3; i++) document.getElementById('scRow' + i).classList.toggle('active-row', i === d.row);
+  playTone(mode === 'enl' ? 760 : (mode === 'red' ? 390 : 540), 0.1, 'triangle', 0.08);
+}
+
+/* =========================================================
+   8. تحدي فك الشيفرة والخزانة ثلاثية الأبعاد (Slide 14)
+========================================================= */
+const SECRET_CODE = [2, 3, 3, 1];
+let enteredCode = [null, null, null, null];
+
+function pickRiddle(slotIdx, val, btn){
+  enteredCode[slotIdx] = val;
+  const card = document.getElementById('ridCard' + slotIdx);
+  card.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('picked', 'picked-ok'));
+  btn.classList.add('picked');
+  const led = document.getElementById('pin' + slotIdx);
+  led.textContent = val; led.classList.remove('ok', 'err'); led.classList.add('filled');
+  document.getElementById('safeMsg').textContent = 'أكمل الألغاز ثم اضغط «فتح الخزانة»';
+  document.getElementById('safeMsg').style.color = '#CBD5E1';
+  playTone(580 + val * 60, 0.08, 'sine', 0.08);
+}
+
+function tryUnlockSafe(){
+  const body = document.getElementById('safeBody'), msg = document.getElementById('safeMsg');
+  if(enteredCode.includes(null)){
+    playErrorBuzz();
+    body.classList.remove('shake'); void body.offsetWidth; body.classList.add('shake');
+    msg.textContent = 'أجب عن الألغاز الأربعة أولاً!'; msg.style.color = '#FCD34D';
+    return;
+  }
+  let allOk = true;
+  for(let i = 0; i < 4; i++){
+    const led = document.getElementById('pin' + i), card = document.getElementById('ridCard' + i);
+    if(enteredCode[i] === SECRET_CODE[i]){
+      led.classList.remove('err'); led.classList.add('ok');
+      card.classList.add('solved');
+      const p = card.querySelector('.opt-btn.picked'); if(p) p.classList.add('picked-ok');
+    } else {
+      allOk = false;
+      led.classList.remove('ok'); led.classList.add('err');
+      card.classList.remove('solved');
+    }
+  }
+  if(allOk){
+    playSuccessChord();
+    document.getElementById('safeLockIcon').className = 'fa-solid fa-lock-open';
+    msg.textContent = 'الشيفرة صحيحة (2 - 3 - 3 - 1) — جاري الفتح...'; msg.style.color = '#34D399';
+    setTimeout(() => { body.classList.add('unlocked'); launchConfetti(); }, 360);
+  } else {
+    playErrorBuzz();
+    body.classList.remove('shake'); void body.offsetWidth; body.classList.add('shake');
+    msg.textContent = 'أحد الأرقام خاطئ (بالأحمر) — راجع اللغز!'; msg.style.color = '#FCA5A5';
+  }
+}
+
+function resetSafe(){
+  enteredCode = [null, null, null, null];
+  const body = document.getElementById('safeBody');
+  body.classList.remove('unlocked', 'shake');
+  document.getElementById('safeLockIcon').className = 'fa-solid fa-lock';
+  document.getElementById('safeMsg').textContent = 'اختر إجابات الألغاز الأربعة لتشكيل الرمز';
+  document.getElementById('safeMsg').style.color = '#CBD5E1';
+  for(let i = 0; i < 4; i++){
+    const led = document.getElementById('pin' + i);
+    led.textContent = '-'; led.className = 'led-digit';
+    const card = document.getElementById('ridCard' + i);
+    card.classList.remove('solved');
+    card.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('picked', 'picked-ok'));
+  }
+  playTone(350, 0.08, 'sine', 0.07);
+}
+
+function launchConfetti(){
+  const canvas = document.getElementById('confettiCanvas'), ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth || 400; canvas.height = canvas.offsetHeight || 430;
+  const colors = ['#F59E0B', '#0D9488', '#38BDF8', '#34D399', '#FFFFFF'];
+  const parts = Array.from({length: 70}, () => ({
+    x: canvas.width / 2, y: canvas.height / 2,
+    vx: (Math.random() - 0.5) * 11, vy: (Math.random() - 0.85) * 11,
+    r: Math.random() * 5 + 3, c: colors[Math.floor(Math.random() * colors.length)], a: 1
+  }));
+  let f = 0;
+  function draw(){
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    parts.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.a -= 0.011;
+      if(p.a > 0){ ctx.globalAlpha = p.a; ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.r, p.r * 1.4); }
+    });
+    if(++f < 110) requestAnimationFrame(draw); else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  draw();
+}
+
+window.onload = function(){
+  renderAllSlots();
+  updateUI();
+};
+</script>
+</body>
+</html>

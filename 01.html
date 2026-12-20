@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الوحدة 01: المسعى التكنولوجي — عرض تفاعلي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root{
+  --navy:#1B365D;
+  --navy-dark:#0D1E36;
+  --navy-mid:#26497A;
+  --teal:#0D9488;
+  --teal-dark:#0F766E;
+  --teal-bg:#F0FDFA;
+  --amber:#D97706;
+  --amber-light:#F59E0B;
+  --amber-bg:#FFFBEB;
+  --ans:#0369A1;
+  --ans-bg:#E0F2FE;
+  --crimson:#DC2626;
+  --emerald:#059669;
+  --bg:#F4F7FA;
+  --card:#FFFFFF;
+  --ink:#0F172A;
+  --muted:#475569;
+  --border:#CBD5E1;
+  --radius:16px;
+}
+
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{
+  width:100%; height:100%; overflow:hidden;
+  font-family:'Cairo', 'Segoe UI', Tahoma, sans-serif;
+  background:var(--navy-dark);
+  color:var(--ink);
+  user-select:none;
+}
+
+/* ===== شريط التقدم والأدوات المدمجة (موحد مع الوحدة 02 بدون أشرطة متداخلة) ===== */
+#progress-track{position:fixed; top:0; right:0; left:0; height:4px; background:rgba(255,255,255,.15); z-index:300;}
+#progress-fill{height:100%; width:0%; background:linear-gradient(90deg, var(--amber-light), var(--teal)); transition:width .35s ease;}
+
+#topbar{
+  position:fixed; top:10px; left:14px; z-index:250;
+  display:flex; align-items:center; gap:6px;
+}
+.top-tools{display:flex; align-items:center; gap:6px;}
+.hud-pill{
+  background:rgba(13,30,54,.84); color:#fff; border:1px solid rgba(255,255,255,.18);
+  padding:4px 11px; border-radius:99px; font-size:13px; font-weight:800;
+  display:flex; align-items:center; gap:5px; backdrop-filter:blur(8px);
+}
+.hud-btn{
+  background:rgba(13,30,54,.84); color:#fff; border:1px solid rgba(255,255,255,.22);
+  padding:5px 11px; border-radius:99px; font-family:'Cairo', sans-serif;
+  font-size:12.5px; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:5px;
+  transition:.2s; backdrop-filter:blur(8px);
+}
+.hud-btn:hover{background:var(--amber); border-color:var(--amber); transform:translateY(-1px);}
+.hud-btn.reveal-all{background:var(--teal); border-color:var(--teal);}
+.hud-btn.reveal-all:hover{background:var(--teal-dark);}
+.hud-btn.media-btn{background:var(--amber); border-color:var(--amber);}
+.hud-btn.media-btn:hover{background:#B45309;}
+
+/* ===== أزرار التنقل الجانبية ===== */
+.navbtn{
+  position:fixed; top:50%; transform:translateY(-50%);
+  width:46px; height:46px; border-radius:50%;
+  background:rgba(255,255,255,.94); border:2px solid var(--border);
+  box-shadow:0 8px 22px rgba(0,0,0,.16);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; z-index:220; color:var(--navy); font-size:18px; transition:.2s;
+}
+.navbtn:hover{background:var(--navy); color:#fff; border-color:var(--navy); transform:translateY(-50%) scale(1.07);}
+.navbtn:disabled{opacity:.18; cursor:default; transform:translateY(-50%);}
+#prevBtn{right:10px;}
+#nextBtn{left:10px;}
+
+/* ===== محرك الشرائح ===== */
+#deck{position:relative; width:100vw; height:100vh;}
+.slide{
+  position:absolute; inset:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:50px 66px 22px;
+  background:var(--bg);
+  opacity:0; pointer-events:none;
+  transform:translateX(-24px) scale(0.985);
+  transition:opacity .38s ease, transform .38s ease;
+  overflow-y:auto; overflow-x:hidden;
+}
+.slide.active{opacity:1; pointer-events:auto; transform:translateX(0) scale(1); z-index:10;}
+.slide.dark{
+  background:radial-gradient(circle at 20% 20%, #1F4575 0%, var(--navy) 48%, var(--navy-dark) 100%);
+  color:#fff;
+}
+.blueprint-grid{
+  background-image:
+    linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+  background-size:32px 32px;
+}
+
+/* ===== الترويسات ===== */
+.slide-head{
+  width:100%; max-width:1240px; margin-bottom:14px;
+  display:flex; align-items:flex-end; justify-content:space-between; gap:12px;
+  border-bottom:3px solid var(--border); padding-bottom:8px; flex-shrink:0;
+}
+.kicker{font-size:15px; font-weight:800; color:var(--teal); display:inline-flex; align-items:center; gap:7px; margin-bottom:2px;}
+.kicker.amber{color:var(--amber);}
+.stitle{font-size:32px; font-weight:900; color:var(--navy); line-height:1.18;}
+.slide-badge{
+  font-size:14px; font-weight:800; color:var(--navy);
+  background:#E2E8F0; padding:5px 15px; border-radius:99px; white-space:nowrap;
+  border:1px solid #CBD5E1;
+}
+.slide-badge.teal{background:var(--teal-bg); color:var(--teal-dark); border-color:var(--teal);}
+.slide-badge.amber{background:var(--amber-bg); color:#B45309; border-color:var(--amber);}
+
+/* ===== الشبكات والبطاقات ===== */
+.wrap{width:100%; max-width:1240px;}
+.grid-2{display:grid; grid-template-columns:1fr 1fr; gap:18px; width:100%; max-width:1240px; align-items:stretch;}
+.grid-asym{display:grid; grid-template-columns:1.14fr 0.86fr; gap:20px; width:100%; max-width:1240px; align-items:center;}
+.grid-asym-img{display:grid; grid-template-columns:1.08fr 0.92fr; gap:20px; width:100%; max-width:1240px; align-items:center;}
+
+.card{
+  background:var(--card); border-radius:var(--radius);
+  border:1.5px solid var(--border);
+  box-shadow:0 10px 26px rgba(27,54,93,.07);
+  padding:16px 20px;
+}
+.card-title{
+  font-size:20px; font-weight:900; color:var(--navy);
+  margin-bottom:10px; display:flex; align-items:center; gap:8px;
+}
+.ltr{direction:ltr; unicode-bidi:embed; display:inline-block; font-family:'Segoe UI', Tahoma, sans-serif;}
+
+/* ===== حاوية استدعاء الصور والـ PDF والفيديوهات ===== */
+.media-frame{
+  position:relative; width:100%; min-height:260px;
+  background:#FFFFFF; border:2px solid var(--border); border-radius:14px;
+  display:flex; align-items:center; justify-content:center; overflow:hidden;
+  padding:8px;
+}
+.media-frame.tall{height:440px;}
+.media-frame.med{height:365px;}
+.media-frame.dark-frame{background:rgba(255,255,255,.07); border-color:rgba(255,255,255,.25);}
+
+.media-frame img.media-el{
+  max-width:100%; max-height:100%; width:auto; height:auto;
+  object-fit:contain; border-radius:8px; cursor:zoom-in; transition:transform .25s ease;
+}
+.media-frame img.media-el:hover{transform:scale(1.015);}
+.media-frame video.media-el{
+  max-width:100%; max-height:100%; width:100%; height:100%;
+  object-fit:contain; border-radius:8px; background:#000;
+}
+.media-frame iframe.pdf-el{
+  width:100%; height:100%; border:none; border-radius:8px; background:#fff;
+}
+
+.media-fallback{
+  display:none; flex-direction:column; align-items:center; justify-content:center;
+  gap:10px; text-align:center; padding:20px; width:100%; height:100%;
+  border:2px dashed #94A3B8; border-radius:10px; background:#F8FAFC; color:var(--navy);
+}
+.dark-frame .media-fallback{background:rgba(15,23,42,.55); border-color:rgba(255,255,255,.35); color:#E2E8F0;}
+.media-frame.missing .media-el{display:none;}
+.media-frame.missing .media-fallback{display:flex;}
+
+.media-toolbar{
+  position:absolute; bottom:10px; left:10px; z-index:15;
+  display:flex; gap:6px; opacity:.88; transition:.2s;
+}
+.media-frame:hover .media-toolbar{opacity:1;}
+.mini-tool{
+  background:rgba(27,54,93,.9); color:#fff; border:none;
+  padding:5px 11px; border-radius:8px; font-family:'Cairo', sans-serif;
+  font-size:12.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:5px;
+}
+.mini-tool:hover{background:var(--amber);}
+.media-frame.missing .zoom-only{display:none;}
+
+/* ===== نظام الكشف التفاعلي بالواحدة (وثيقة التلميذ -> وثيقة الأستاذ) ===== */
+.reveal-box{
+  position:relative; cursor:pointer;
+  border:2px dashed #94A3B8; background:#F8FAFC;
+  border-radius:12px; padding:13px 16px; transition:all .28s ease;
+}
+.reveal-box:hover{border-color:var(--teal); background:#F0FDFA; transform:translateY(-2px);}
+.reveal-box .placeholder{
+  display:flex; align-items:center; justify-content:center; gap:9px;
+  color:#64748B; font-size:17.5px; font-weight:800; padding:5px 0;
+}
+.reveal-box .answer-content{display:none; animation:popFade .35s ease;}
+.reveal-box.revealed{
+  border:2px solid var(--ans); background:var(--ans-bg); cursor:default; transform:none;
+}
+.reveal-box.revealed.teal-theme{border-color:var(--teal); background:var(--teal-bg);}
+.reveal-box.revealed.amber-theme{border-color:var(--amber); background:var(--amber-bg);}
+.reveal-box.revealed .placeholder{display:none;}
+.reveal-box.revealed .answer-content{display:block;}
+
+.blank-chip{
+  display:inline-flex; align-items:center; justify-content:center;
+  min-width:105px; padding:2px 12px; margin:0 3px;
+  border-bottom:3px dashed var(--amber); background:var(--amber-bg);
+  color:#B45309; border-radius:8px; font-weight:900; cursor:pointer;
+  transition:.22s; vertical-align:middle;
+}
+.blank-chip:hover{background:#FEF3C7; transform:scale(1.04);}
+.blank-chip.revealed{
+  border-bottom:3px solid var(--teal); background:var(--teal-bg);
+  color:var(--ans); cursor:default; transform:none; animation:popFade .3s ease;
+}
+
+/* ===== الأزرار التفاعلية ===== */
+.action-btn{
+  background:linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+  color:#fff; border:none; padding:9px 20px; border-radius:11px;
+  font-family:'Cairo', sans-serif; font-size:15.5px; font-weight:800;
+  cursor:pointer; display:inline-flex; align-items:center; gap:7px;
+  box-shadow:0 5px 14px rgba(27,54,93,.2); transition:.2s;
+}
+.action-btn:hover{transform:translateY(-2px);}
+.action-btn.teal{background:linear-gradient(135deg, var(--teal) 0%, var(--teal-dark) 100%);}
+.action-btn.amber{background:linear-gradient(135deg, var(--amber-light) 0%, var(--amber) 100%);}
+.action-btn.ghost{background:#E2E8F0; color:var(--navy); box-shadow:none;}
+.action-btn.ghost:hover{background:#CBD5E1;}
+.action-btn.active-pill{background:var(--amber); color:#fff;}
+
+/* ===== الجداول التعليمية المنظمة ===== */
+table.edu-tbl{
+  width:100%; border-collapse:separate; border-spacing:0;
+  font-size:18px; border-radius:12px; overflow:hidden;
+  border:1.5px solid #CBD5E1;
+}
+table.edu-tbl th{
+  background:var(--navy); color:#fff; padding:12px 16px;
+  font-weight:800; border-bottom:2px solid var(--navy-dark);
+  border-left:1px solid rgba(255,255,255,.18); text-align:right;
+}
+table.edu-tbl th:last-child{border-left:none;}
+table.edu-tbl th.teal-th{background:var(--teal); border-bottom-color:var(--teal-dark);}
+table.edu-tbl td{
+  padding:13px 16px; border-bottom:1px solid #CBD5E1; border-left:1px solid #E2E8F0;
+  font-weight:700; background:#fff; vertical-align:middle; transition:background .2s, color .2s;
+  line-height:1.6;
+}
+table.edu-tbl td:last-child{border-left:none;}
+table.edu-tbl tbody tr:last-child td{border-bottom:none;}
+table.edu-tbl tbody tr:nth-child(even) td{background:#F8FAFC;}
+table.edu-tbl tr.active-row td{background:#FEF3C7 !important;}
+
+table.edu-tbl td.secret-cell{cursor:pointer; position:relative; text-align:right;}
+table.edu-tbl td.secret-cell:not(.cell-revealed){color:#94A3B8;}
+table.edu-tbl td.secret-cell:not(.cell-revealed):hover{background:#E0F2FE !important; color:var(--ans);}
+table.edu-tbl td.secret-cell .cell-placeholder{
+  display:inline-flex; align-items:center; gap:7px;
+  background:#F1F5F9; border:1.5px dashed #94A3B8; color:#64748B;
+  padding:4px 14px; border-radius:8px; font-size:15px; font-weight:800; transition:.2s;
+}
+table.edu-tbl td.secret-cell:hover .cell-placeholder{
+  border-color:var(--teal); background:var(--teal-bg); color:var(--teal-dark);
+}
+table.edu-tbl td.secret-cell.cell-revealed{
+  color:var(--ans); font-weight:800; cursor:default; animation:popFade .3s ease;
+}
+
+/* ===== مخططات حركية (التحويل + المسعى + الهيكلة + المحيط) ===== */
+.diagram-node{
+  border-radius:14px; border:2.5px solid var(--navy); background:#fff;
+  padding:14px 12px; text-align:center; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:6px;
+  box-shadow:0 8px 20px rgba(27,54,93,.08); transition:all .3s ease;
+}
+.diagram-node.teal{border-color:var(--teal); background:var(--teal-bg);}
+.diagram-node.amber{border-color:var(--amber); background:var(--amber-bg);}
+.diagram-node.navy-fill{background:var(--navy); color:#fff; border-color:var(--navy);}
+
+.node-reveal{
+  cursor:pointer; border-style:dashed !important; position:relative;
+}
+.node-reveal:not(.revealed):hover{
+  transform:translateY(-3px) scale(1.02);
+  box-shadow:0 12px 24px rgba(13,148,136,.2);
+  border-color:var(--amber) !important;
+}
+.node-reveal .node-ph{
+  color:var(--amber); font-size:16px; font-weight:800;
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+}
+.node-reveal .node-ans{display:none; animation:popFade .35s ease;}
+.node-reveal.revealed{
+  border-style:solid !important; cursor:default; transform:none;
+}
+.node-reveal.revealed .node-ph{display:none;}
+.node-reveal.revealed .node-ans{display:block;}
+
+/* شريط محاكاة التحويل (Slide 6) */
+.transform-track{
+  width:100%; background:linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+  border-radius:16px; padding:16px 22px; color:#fff;
+  display:flex; align-items:center; justify-content:space-between; gap:14px;
+}
+.t-stage{
+  flex:1; background:rgba(255,255,255,.1); border:1.5px solid rgba(255,255,255,.22);
+  border-radius:12px; padding:12px 14px; text-align:center; transition:.35s;
+}
+.t-stage.lit{
+  background:rgba(245,158,11,.22); border-color:var(--amber-light);
+  box-shadow:0 0 22px rgba(245,158,11,.25); transform:scale(1.03);
+}
+.flow-arrow{font-size:28px; color:var(--navy); transition:.3s;}
+.flow-arrow.lit{color:var(--amber); transform:scale(1.2);}
+
+/* شبكة مخطط المسعى (8 مراحل متعاكسة) */
+.mesaa-grid{
+  display:grid; grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;
+  gap:10px; align-items:center; width:100%; max-width:1240px;
+}
+.mesaa-node{min-height:112px; padding:12px 10px;}
+
+/* شبكة المحيط الاقتصادي المطابقة تماماً للوثيقة (3 أعمدة) */
+.env-grid{
+  display:grid; grid-template-columns:1fr 1.25fr 1fr;
+  gap:14px; align-items:center; width:100%; max-width:1200px;
+}
+.env-pill{
+  border-radius:99px; border:2px solid var(--teal); background:var(--teal-bg);
+  min-height:74px; padding:10px 18px; text-align:center;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+}
+
+/* التقويم المرحلي التفاعلي (Slide 13) */
+.tf-card{
+  background:#fff; border:2px solid var(--border); border-radius:13px;
+  padding:11px 15px; transition:.25s; display:flex; flex-direction:column; gap:7px;
+}
+.tf-card.solved-ok{border-color:var(--emerald); background:#ECFDF5;}
+.tf-card.solved-err{border-color:var(--crimson); background:#FEF2F2;}
+.tf-btn{
+  background:#F1F5F9; color:var(--navy); border:1.5px solid #CBD5E1;
+  padding:4px 14px; border-radius:9px; font-family:'Cairo', sans-serif;
+  font-size:15px; font-weight:900; cursor:pointer; transition:.18s;
+  display:inline-flex; align-items:center; gap:5px;
+}
+.tf-btn:hover{background:#E0F2FE; border-color:var(--ans);}
+.tf-btn.chosen-true{background:var(--emerald); color:#fff; border-color:var(--emerald);}
+.tf-btn.chosen-false{background:var(--crimson); color:#fff; border-color:var(--crimson);}
+.tf-feedback{
+  display:none; font-size:15.5px; font-weight:800; color:var(--ans);
+  background:rgba(255,255,255,.85); border-right:4px solid var(--ans);
+  padding:6px 11px; border-radius:8px; animation:popFade .3s ease;
+}
+.tf-card.answered .tf-feedback{display:block;}
+
+.timer-pill{
+  display:inline-flex; align-items:center; gap:8px;
+  background:var(--navy); color:#fff; padding:5px 14px; border-radius:99px;
+  font-weight:800; font-size:15px;
+}
+.timer-num{font-family:'Segoe UI', monospace; font-size:18px; color:var(--amber-light); min-width:56px; text-align:center;}
+
+/* ===== النوافذ المنبثقة (التكبير ومدير الوسائط) ===== */
+.modal-backdrop{
+  position:fixed; inset:0; background:rgba(13,30,54,.92); z-index:500;
+  display:none; align-items:center; justify-content:center; padding:24px;
+  backdrop-filter:blur(6px);
+}
+.modal-backdrop.open{display:flex;}
+.modal-box{
+  background:#fff; border-radius:18px; max-width:860px; width:100%;
+  max-height:90vh; overflow-y:auto; padding:22px 26px;
+  box-shadow:0 24px 60px rgba(0,0,0,.45);
+}
+#lightboxImg{
+  max-width:94vw; max-height:86vh; object-fit:contain;
+  border-radius:10px; background:#fff; padding:8px; transition:transform .25s ease;
+}
+#lightboxPdf{
+  width:88vw; height:84vh; border:none; border-radius:10px; background:#fff; display:none;
+}
+
+@keyframes popFade{0%{opacity:0;transform:translateY(5px);}100%{opacity:1;transform:translateY(0);}}
+@keyframes shakeBox{0%,100%{transform:translateX(0);}25%{transform:translateX(-8px);}75%{transform:translateX(8px);}}
+.shake{animation:shakeBox .35s ease;}
+
+@media (max-width:980px){
+  .slide{padding:56px 18px 22px; justify-content:flex-start;}
+  .grid-2, .grid-asym, .grid-asym-img, .env-grid{grid-template-columns:1fr;}
+  .mesaa-grid{grid-template-columns:1fr;}
+  .stitle{font-size:24px;}
+  .media-frame.tall, .media-frame.med{height:290px;}
+  .navbtn{width:40px; height:40px; font-size:16px;}
+  #prevBtn{right:6px;} #nextBtn{left:6px;}
+}
+</style>
+</head>
+<body>
+
+<div id="progress-track"><div id="progress-fill"></div></div>
+
+<!-- أدوات مدمجة أعلى اليسار (متطابقة تماماً مع الوحدة 02) -->
+<div id="topbar">
+  <div class="top-tools">
+    <button class="hud-btn media-btn" id="openMediaBtn" title="إدراج صور (PNG/JPG) أو PDF أو فيديوهات">
+      <i class="fa-solid fa-photo-film"></i> <span>وسائط</span>
+    </button>
+    <button class="hud-btn reveal-all" id="revealSlideBtn" title="كشف الفراغ التالي بالواحدة (R)">
+      <i class="fa-solid fa-eye"></i> <span>كشف التالي</span>
+    </button>
+    <button class="hud-btn" id="soundBtn" title="الصوت"><i class="fa-solid fa-volume-high"></i></button>
+    <div class="hud-pill" title="اليسار للتالي • اليمين للسابق"><i class="fa-solid fa-layer-group" style="color:var(--teal);"></i> <span id="counter">1 / 14</span></div>
+    <button class="hud-btn" id="fsBtn" title="ملء الشاشة (F)"><i class="fa-solid fa-expand"></i></button>
+  </div>
+</div>
+
+<button class="navbtn" id="prevBtn" title="الشريحة السابقة (أو زر الفأرة الأيمن)"><i class="fa-solid fa-chevron-right"></i></button>
+<button class="navbtn" id="nextBtn" title="الشريحة التالية (أو زر الفأرة الأيسر)"><i class="fa-solid fa-chevron-left"></i></button>
+
+<div id="deck">
+
+<!-- =========================================================
+     SLIDE 0: الغلاف الرسمي (مطابق لترويسة وثيقة الوحدة 01 وهوية الوحدة 02)
+========================================================= -->
+<section class="slide dark blueprint-grid active">
+  <div class="grid-asym" style="max-width:1180px;">
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div style="color:#5EEAD4;font-size:18px;font-weight:800;line-height:1.7;">
+        وزارة التربية الوطنية<br>
+        <span style="color:var(--amber-light);">ثانوية: سنوسي / الفرابي / حدادي &nbsp;•&nbsp; المستوى: 1 ج.م.ع.تك</span>
+      </div>
+      <div style="display:inline-flex;align-items:center;gap:10px;background:rgba(13,148,136,.24);border:1.5px solid var(--teal);color:#99F6E4;padding:6px 18px;border-radius:99px;font-size:17px;font-weight:800;width:fit-content;">
+        <i class="fa-solid fa-gears"></i> المادة: هندسة ميكانيكية • الحجم الساعي: 02 ساعة
+      </div>
+      <h1 style="font-size:52px;font-weight:900;line-height:1.18;color:#fff;">
+        الوحدة 01: المسعى التكنولوجي
+      </h1>
+      <div style="font-size:28px;font-weight:900;color:var(--amber-light);margin-top:-6px;">
+        التكنولوجيا • المسعى التكنولوجي • المؤسسة
+      </div>
+      <div style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-right:6px solid var(--amber-light);border-radius:14px;padding:15px 22px;">
+        <div style="font-size:20px;font-weight:800;color:#fff;margin-bottom:4px;">
+          <i class="fa-solid fa-book-bookmark" style="color:var(--amber-light);"></i> المشروع الناظم: <span style="color:#5EEAD4;">حامل كتب انضباطي</span>
+        </div>
+        <div style="font-size:17px;color:#CBD5E1;font-weight:700;">
+          الأستاذ: <b style="color:#fff;">رقاينية لؤي</b>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
+        <button class="action-btn amber" onclick="goNext()" style="font-size:18px;padding:11px 26px;">
+          <i class="fa-solid fa-play"></i> ابدأ العرض
+        </button>
+        <button class="action-btn teal" onclick="openMediaModal()" style="font-size:16px;padding:11px 20px;">
+          <i class="fa-solid fa-photo-film"></i> تحميل صور/فيديوهات المشروع
+        </button>
+      </div>
+    </div>
+
+    <!-- صورة المنتج الأصلية book_holder.jpg -->
+    <div>
+      <div class="media-frame med dark-frame" data-slot="book_holder"></div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 1: وضعية الانطلاق: فوضى المكتب! (05 دقائق)
+========================================================= -->
+<section class="slide">
+  <div class="slide-head">
+    <div>
+      <div class="kicker amber"><i class="fa-solid fa-bolt"></i> وضعية الانطلاق • تحدي العصف الذهني (05 دقائق)</div>
+      <h2 class="stitle">فوضى المكتب!</h2>
+    </div>
+    <div class="slide-badge amber">المشروع الناظم: حامل كتب انضباطي</div>
+  </div>
+
+  <div class="grid-asym">
+    <div class="card" style="background:var(--amber-bg);border:2px solid var(--amber);display:flex;flex-direction:column;gap:15px;">
+      <p style="font-size:22px;font-weight:700;line-height:1.85;color:var(--ink);">
+        لطالما كانت مشكلة بعثرة الكتب والكراريس والملفات فوق مكاتبنا المنزلية سبب إزعاج، سواء من ناحية النظام وصعوبة البحث السريع عما نريده، أو لأنها تأخذ مساحة كبيرة على سطح المكتب. لذا أردت حل هذه المشكلة...
+      </p>
+
+      <div style="background:#fff;border-right:6px solid var(--amber);border-radius:12px;padding:14px 18px;">
+        <div style="font-size:22px;font-weight:900;color:var(--navy);">
+          • ما هو هذا الحل الذي تقترحه؟
+        </div>
+      </div>
+
+      <div class="reveal-box teal-theme" onclick="toggleReveal(this)">
+        <div class="placeholder"><i class="fa-solid fa-hand-pointer"></i> انقر لكشف الحل المقترح</div>
+        <div class="answer-content" style="font-size:23px;font-weight:900;color:var(--ans);">
+          الحل هو «حامل كتب انضباطي» (قاعدة وسند منزلق).
+        </div>
+      </div>
+
+      <div style="font-size:16px;font-weight:700;color:var(--muted);line-height:1.6;">
+        <i class="fa-solid fa-circle-info" style="color:var(--teal);"></i>
+        يُطلب من كل تلميذ اقتراح وتصور منتجه الخاص لتجسيده لاحقاً في حصص <span class="ltr">TP</span>، ثم نعتمد النموذج المقابل <b>«حامل الكتب الانضباطي»</b> كمشروع قياسي لمجالنا المفاهيمي.
+      </div>
+    </div>
+
+    <div class="card" style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+      <div class="media-frame med" data-slot="book_holder"></div>
+      <div style="font-size:19px;font-weight:900;color:var(--navy);">المنتج: حامل الكتب</div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 2: 1. التكنولوجيا (10 دقائق)
+========================================================= -->
+<section class="slide">
+  <div class="slide-head">
+    <div>
+      <div class="kicker"><i class="fa-solid fa-microchip"></i> 1. التكنولوجيا • 10 دقائق</div>
+      <h2 class="stitle">نشاط 01 واستنتاج تعريف التكنولوجيا</h2>
+    </div>
+    <div class="slide-badge teal">الفقرة 01</div>
+  </div>
+
+  <div class="wrap" style="display:flex;flex-direction:column;gap:18px;">
+    <div class="card" style="border-right:7px solid var(--navy);display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;align-items:center;gap:16px;">
+        <div style="width:60px;height:60px;border-radius:14px;background:var(--amber-bg);border:2px solid var(--amber);display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--amber);flex-shrink:0;">
+          <i class="fa-solid fa-robot"></i>
+        </div>
+        <div style="font-size:22px;font-weight:900;color:var(--navy);line-height:1.6;">
+          <span style="color:var(--amber);">نشاط 01:</span> هل تقتصر التكنولوجيا على الهواتف الذكية والروبوتات فقط، أم أن «حامل الكتب» يُعدّ منتجاً تكنولوجياً أيضاً؟ ولماذا؟
+        </div>
+      </div>
+
+      <div class="reveal-box" onclick="toggleReveal(this)">
+        <div class="placeholder"><i class="fa-solid fa-hand-pointer"></i> انقر لكشف إجابة نشاط 01</div>
+        <div class="answer-content" style="font-size:21px;font-weight:800;color:var(--ans);line-height:1.75;">
+          لا تقتصر على الأجهزة الإلكترونية؛ بل يُعدّ «حامل الكتب» منتجاً تكنولوجياً أيضاً لأنه أُنجز باستعمال أدوات وتقنيات ومعارف منظمة لتلبية احتياج حقيقي للإنسان.
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="border-top:6px solid var(--teal);padding:20px 24px;">
+      <div class="card-title" style="color:var(--teal-dark);font-size:23px;">
+        <i class="fa-solid fa-bookmark"></i> التكنولوجيا
+      </div>
+      <div class="reveal-box teal-theme" onclick="toggleReveal(this)">
+        <div class="placeholder"><i class="fa-solid fa-pen-nib"></i> انقر لإظهار تعريف التكنولوجيا</div>
+        <div class="answer-content" style="font-size:24px;font-weight:900;color:var(--navy);line-height:1.8;">
+          هي مجموعة معارف وتطبيقات مؤسسة على مبادئ علمية لتلبية الاحتياج المعبر عنه من طرف الإنسان.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 3: 2. المسعى التكنولوجي (60 دقيقة) — نشاط 02
+========================================================= -->
+<section class="slide">
+  <div class="slide-head">
+    <div>
+      <div class="kicker"><i class="fa-solid fa-route"></i> 2. المسعى التكنولوجي • 60 دقيقة</div>
+      <h2 class="stitle">نشاط 02: تأمل مكونات منتجنا...</h2>
+    </div>
+    <div class="slide-badge teal">انقر على الرسم للتكبير</div>
+  </div>
+
+  <div class="grid-asym-img">
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card" style="border-right:7px solid var(--navy);">
+        <div class="card-title" style="font-size:21px;">
+          <span style="color:var(--amber);">1.</span> هل يمكن توفر المنتج بهذا الشكل في الطبيعة؟
+        </div>
+        <div class="reveal-box" onclick="toggleReveal(this)">
+          <div class="placeholder"><i class="fa-solid fa-eye"></i> انقر لكشف الإجابة</div>
+          <div class="answer-content" style="font-size:20px;font-weight:800;color:var(--ans);line-height:1.75;">
+            لا، بل تحول من خشب خام إلى شكله النهائي بعد مروره بعدة مراحل وتطبيق مجموعة من الإجراءات عليه.
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="border-right:7px solid var(--amber);">
+        <div class="card-title" style="font-size:21px;">
+          <span style="color:var(--amber);">2.</span> هل للخشب الخام نفس فائدة وقيمة «حامل الكتب»؟
+        </div>
+        <div class="reveal-box amber-theme" onclick="toggleReveal(this)">
+          <div class="placeholder"><i class="fa-solid fa-eye"></i> انقر لكشف الإجابة</div>
+          <div class="answer-content" style="font-size:20px;font-weight:800;color:#92400E;line-height:1.75;">
+            لا، لأن تحويل الخشب إلى حامل الكتب أكسبه وظيفة نافعة وقيمة أعلى (قيمة مضافة).
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="padding:12px;text-align:center;">
+      <div class="media-frame tall" data-slot="exploded"></div>
+      <div style="font-size:17px;font-weight:900;color:var(--navy);margin-top:8px;">الرسم المنظوري المفكك لمكونات «حامل الكتب»</div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 4: التعريفات المستنتجة (1/2): المسعى التكنولوجي + السيرورة التكنولوجية
+========================================================= -->
+<section class="slide">
+  <div class="slide-head">
+    <div>
+      <div class="kicker"><i class="fa-solid fa-book-open"></i> 2. المسعى التكنولوجي • المفاهيم الأساسية (1/2)</div>
+      <h2 class="stitle">المسعى التكنولوجي والسيرورة التكنولوجية</h2>
+    </div>
+    <div class="slide-badge teal">انقر لكشف كل تعريف بالواحد</div>
+  </div>
+
+  <div class="wrap" style="display:flex;flex-direction:column;gap:20px;">
+    <div class="card" style="border-top:6px solid var(--teal);padding:22px 26px;">
+      <div class="card-title" style="color:var(--teal-dark);font-size:24px;">
+        <i class="fa-solid fa-compass"></i> المسعى التكنولوجي
+      </div>
+      <div class="reveal-box teal-theme" onclick="toggleReveal(this)">
+        <div class="placeholder"><i class="fa-solid fa-pen-nib"></i> انقر لإظهار تعريف المسعى التكنولوجي</div>
+        <div class="answer-content" style="font-size:24px;font-weight:800;color:var(--navy);line-height:1.85;">
+          هو المنهجية المنظمة المتبعة للانتقال من التعبير عن الاحتياج إلى تلبيته عبر تحويل مادة العمل إلى منتج نهائي.
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="border-top:6px solid var(--navy);padding:22px 26px;">
+      <div class="card-title" style="color:var(--navy);font-size:24px;">
+        <i class="fa-solid fa-route" style="color:var(--teal);"></i> السيرورة التكنولوجية
+      </div>
+      <div class="reveal-box" onclick="toggleReveal(this)">
+        <div class="placeholder"><i class="fa-solid fa-pen-nib"></i> انقر لإظهار تعريف السيرورة التكنولوجية</div>
+        <div class="answer-content" style="font-size:24px;font-weight:800;color:var(--ans);line-height:1.85;">
+          هي مختلف المراحل التي تمر بها مادة العمل للانتقال من الحالة الأولية إلى الحالة النهائية.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 5: التعريفات المستنتجة (2/2): الإجراء + القيمة المضافة
+========================================================= -->
+<section class="slide">
+  <div class="slide-head">
+    <div>
+      <div class="kicker"><i class="fa-solid fa-book-open"></i> 2. المسعى التكنولوجي • المفاهيم الأساسية (2/2)</div>
+      <h2 class="stitle">الإجراء (الإجراءات) والقيمة المضافة</h2>
+    </div>
+    <div class="slide-badge teal">انقر لكشف كل تعريف بالواحد</div>
+  </div>
+
+  <div class="wrap" style="display:flex;flex-direction:column;gap:20px;">
+    <div class="card" style="border-top:6px solid var(--teal);padding:22px 26px;">
+      <div class="card-title" style="color:var(--teal-dark);font-size:24px;">
+        <i class="fa-solid fa-screwdriver-wrench"></i> الإجراء (الإجراءات)
+      </div>
+      <div class="reveal-box teal-theme" onclick="toggleReveal(this)">
+        <div class="placeholder"><i class="fa-solid fa-pen-nib"></i> انقر لإظهار تعريف الإجراء</div>
+        <div class="answer-content" style="font-size:22px;font-weight:800;color:var(--navy);line-height:1.85;">
+          هو إبراز صفة مخصصة لـ: <b style="color:var(--teal-dark);">طرائق العمل المناسبة</b>، <b style="color:var(--teal-dark);">أدوات ملائمة</b>، و<b style="color:var(--teal-dark);">حركات ضرورية</b> لحل مشكل مطروح بتفضيل تقنية واحدة للإنجاز، إلا المنتوجات المعقدة التي تتطلب تفعيل عدة تقنيات وبالتالي عدة إجراءات.
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="border-top:6px solid var(--amber);padding:22px 26px;">
+      <div class="card-title" style="color:#B45309;font-size:24px;">
+        <i class="fa-solid fa-arrow-trend-up" style="color:var(--amber);"></i> القيمة المضافة
+      </div>
+      <div class="reveal-box amber-theme" onclick="toggleReveal(this)">
+        <div class="placeholder"><i class="fa-solid fa-pen-nib"></i> انقر لإظهار تعريف القيمة المضافة</div>
+        <div class="answer-content" style="font-size:23px;font-weight:800;color:var(--navy);line-height:1.85;">
+          تمثل القيمة المضافة تحويل مادة العمل بالوظيفة الإجمالية للمنتوج (<span style="color:#B45309;">الفرق بين قيمة الخشب الخام وقيمة حامل الكتب الجاهز</span>).
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 6: أ. مخطط التحويل والقيمة المضافة (حركي تفاعلي)
+========================================================= -->
+<section class="slide">
+  <div class="slide-head">
+    <div>
+      <div class="kicker"><i class="fa-solid fa-right-left"></i> 2. المسعى التكنولوجي • أ</div>
+      <h2 class="stitle">مخطط التحويل والقيمة المضافة</h2>
+    </div>
+    <div class="slide-badge amber">انقر على كل خانة لإكمال المخطط تدريجياً</div>
+  </div>
+
+  <div class="wrap" style="display:flex;flex-direction:column;gap:20px;">
+    <!-- المخطط المطابق لوثيقة التلميذ (3 خانات قابلة للكشف بالواحدة) -->
+    <div style="display:grid;grid-template-columns:1fr auto 1.15fr auto 1fr;gap:14px;align-items:center;">
+      <div class="diagram-node node-reveal" id="trNode1" style="min-height:185px;padding:22px 16px;" onclick="revealTransformNode(1, this)">
+        <div style="font-size:24px;font-weight:900;color:var(--navy);margin-bottom:6px;">الحالة الأولية</div>
+        <div class="node-ph"><i class="fa-solid fa-hand-pointer"></i> انقر للملء</div>
+        <div class="node-ans">
+          <div style="font-size:22px;font-weight:900;color:var(--ans);background:var(--ans-bg);padding:8px 16px;border-radius:10px;">
+            مادة العمل
+          </div>
+          <div style="font-size:15.5px;font-weight:700;color:var(--muted);margin-top:6px;">(خشب الصنوبر الخام)</div>
+        </div>
+      </div>
+
+      <i class="fa-solid fa-arrow-left flow-arrow" id="trArr1"></i>
+
+      <div class="diagram-node teal node-reveal" id="trNode2" style="min-height:185px;padding:22px 16px;" onclick="revealTransformNode(2, this)">
+        <div style="font-size:24px;font-weight:900;color:var(--teal-dark);margin-bottom:6px;">تحويل المادة</div>
+        <div class="node-ph"><i class="fa-solid fa-hand-pointer"></i> انقر للملء</div>
+        <div class="node-ans">
+          <div style="font-size:21px;font-weight:900;color:var(--teal-dark);background:#fff;border:1.5px solid var(--teal);padding:8px 14px;border-radius:10px;">
+            (سيرورة تكنولوجية + إجراءات)
+          </div>
+          <div style="font-size:15.5px;font-weight:700;color:var(--muted);margin-top:6px;">قص • تفريز المجرى • تجميع</div>
+        </div>
+      </div>
+
+      <i class="fa-solid fa-arrow-left flow-arrow" id="trArr2"></i>
+
+      <div class="diagram-node amber node-reveal" id="trNode3" style="min-height:185px;padding:22px 16px;" onclick="revealTransformNode(3, this)">
+        <div style="font-size:24px;font-weight:900;color:#B45309;margin-bottom:6px;">الحالة النهائية</div>
+        <div class="node-ph"><i class="fa-solid fa-hand-pointer"></i> انقر للملء</div>
+        <div class="node-ans">
+          <div style="font-size:21px;font-weight:900;color:#B45309;background:#fff;border:1.5px solid var(--amber);padding:8px 14px;border-radius:10px;">
+            مادة العمل + قيمة مضافة
+          </div>
+          <div style="font-size:15.5px;font-weight:700;color:var(--muted);margin-top:6px;">(حامل كتب انضباطي جاهز)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- شريط المحاكاة البصرية التفاعلية لقيمة التحويل -->
+    <div class="transform-track">
+      <div class="t-stage" id="ts1">
+        <i class="fa-solid fa-tree" style="font-size:28px;color:#93C5FD;margin-bottom:6px;"></i>
+        <div style="font-size:16px;font-weight:800;">لوح خشب خام</div>
+      </div>
+      <i class="fa-solid fa-angles-left" style="font-size:22px;color:var(--amber-light);"></i>
+      <div class="t-stage" id="ts2">
+        <i class="fa-solid fa-gears" style="font-size:28px;color:#5EEAD4;margin-bottom:6px;"></i>
+        <div style="font-size:16px;font-weight:800;">تطبيق السيرورة والإجراءات</div>
+      </div>
+      <i class="fa-solid fa-angles-left" style="font-size:22px;color:var(--amber-light);"></i>
+      <div class="t-stage" id="ts3">
+        <i class="fa-solid fa-book-bookmark" style="font-size:28px;color:var(--amber-light);margin-bottom:6px;"></i>
+        <div style="font-size:16px;font-weight:800;">منتج بوظيفة نافعة + قيمة مضافة</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 7: ب. مخطط المسعى التكنولوجي (8 مراحل مطابقة حرفياً للوثيقة)
+========================================================= -->
+<section class="slide">
+  <div class="slide-head" style="margin-bottom:12px;">
+    <div>
+      <div class="kicker"><i class="fa-solid fa-diagram-project"></i> 2. المسعى التكنولوجي • ب</div>
+      <h2 class="stitle">مخطط المسعى التكنولوجي</h2>
+    </div>
+    <div class="slide-badge amber">أكمل المراحل الأربع الناقصة بالواحدة</div>
+  </div>
+
+  <div class="wrap" style="display:flex;flex-direction:column;gap:10px;">
+    <div style="font-size:18px;font-weight:800;color:var(--muted);margin-bottom:4px;">
+      يوضح المراحل المنظمة التي يمر بها «حامل الكتب» من لحظة ظهور المشكل إلى تلبية الاحتياج:
+    </div>
+
+    <!-- الصف الأول (من اليمين إلى اليسار: 1 -> 2 -> 3 -> 4) -->
+    <div class="mesaa-grid">
+      <div class="diagram-node amber mesaa-node node-reveal" onclick="revealDiagramNode(this)">
+        <div class="node-ph"><i class="fa-solid fa-hand-pointer"></i> المرحلة 01</div>
+        <div class="node-ans">
+          <div style="font-size:19px;font-weight:900;color:#B45309;">المشكل المطروح</div>
+          <div style="font-size:16.5px;font-weight:800;color:var(--ans);">تساقط الكتب</div>
+        </div>
+      </div>
+      <i class="fa-solid fa-arrow-left flow-arrow"></i>
+
+      <div class="diagram-node teal mesaa-node node-reveal" onclick="revealDiagramNode(this)">
+        <div class="node-ph"><i class="fa-solid fa-hand-pointer"></i> المرحلة 02</div>
+        <div class="node-ans">
+          <div style="font-size:19px;font-weight:900;color:var(--teal-dark);">التعبير عن<br>الاحتياج</div>
+        </div>
+      </div>
+      <i class="fa-solid fa-arrow-left flow-arrow"></i>
+
+      <div class="diagram-node mesaa-node node-reveal" onclick="revealDiagramNode(this)">
+        <div class="node-ph"><i class="fa-solid fa-hand-pointer"></i> المرحلة 03</div>
+        <div class="node-ans">
+          <div style="font-size:19px;font-weight:900;color:var(--navy);">مادة العمل</div>
+          <div style="font-size:16.5px;font-weight:800;color:var(--ans);">(حالة أولية)</div>
+        </div>
+      </div>
+      <i class="fa-solid fa-arrow-left flow-arrow"></i>
+
+      <div class="diagram-node teal mesaa-node">
+        <div style="font-size:19px;font-weight:900;color:var(--teal-dark);">السيرورة<br>التكنولوجية</div>
+      </div>
+    </div>
+
+    <!-- سهم الربط العمودي أسفل المرحلة 4 تماماً (العمود الأيسر) -->
+    <div class="mesaa-grid" style="margin:-2px 0;">
+      <div></div><div></div><div></div><div></div><div></div><div></div>
+      <div style="text-align:center;"><i class="fa-solid fa-arrow-down flow-arrow" style="color:var(--teal);"></i></div>
+    </div>
+
+    <!-- الصف الثاني (من اليسار إلى اليمين: 5 -> 6 -> 7 -> 8) -->
+    <div class="mesaa-grid">
+      <div class="diagram-node amber mesaa-node node-reveal" onclick="revealDiagramNode(this)">
+        <div class="node-ph"><i class="fa-solid fa-hand-pointer"></i> المرحلة 08</div>
+        <div class="node-ans">
+          <div style="font-size:19px;font-weight:900;color:#B45309;">تلبية الاحتياج</div>
+          <div style="font-size:16px;font-weight:800;color:var(--ans);">(حامل كتب جاهز)</div>
+        </div>
+      </div>
+      <i class="fa-solid fa-arrow-right flow-arrow"></i>
+
+      <div class="diagram-node teal mesaa-node">
+        <div style="font-size:19px;font-weight:900;color:var(--teal-dark);">التنفيذ</div>
+        <div style="font-size:16.5px;font-weight:700;color:var(--muted);">(التصنيع)</div>
+      </div>
+      <i class="fa-solid fa-arrow-right flow-arrow"></i>
+
+      <div class="diagram-node mesaa-node">
+        <div style="font-size:18.5px;font-weight:900;color:var(--navy);">توصيف التقنيات</div>
+        <div style="font-size:16.5px;font-weight:700;color:var(--muted);">ووضع الإجراءات</div>
+      </div>
+      <i class="fa-solid fa-arrow-right flow-arrow"></i>
+
+      <div class="diagram-node mesaa-node">
+        <div style="font-size:18.5px;font-weight:900;color:var(--navy);">تطبيق المبادئ</div>
+        <div style="font-size:16.5px;font-weight:700;color:var(--muted);">والقواعد والطرق</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 8: ج. مسعى المشروع (الدراسات الخمس)
+========================================================= -->
+<section class="slide">
+  <div class="slide-head" style="margin-bottom:10px;">
+    <div>
+      <div class="kicker"><i class="fa-solid fa-list-check"></i> 2. المسعى التكنولوجي • ج</div>
+      <h2 class="stitle">مسعى المشروع (الدراسات الخمس)</h2>
+    </div>
+    <div class="slide-badge amber">أقل تكلفة • أفضل جودة • أسرع وقت</div>
+  </div>
+
+  <div class="wrap">
+    <div class="card" style="padding:12px 14px;">
+      <table class="edu-tbl">
+        <thead>
+          <tr>
+            <th style="width:7%;text-align:center;">ر</th>
+            <th class="teal-th" style="width:24%;">نوع الدراسة</th>
+            <th style="width:69%;">دورها وتطبيقها على مشروع «حامل الكتب»</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="text-align:center;font-weight:900;color:var(--amber);">01</td>
+            <td style="color:var(--teal-dark);font-weight:900;">الدراسة الاقتصادية</td>
+            <td class="secret-cell" data-ans="دراسة السوق والمحيط الاقتصادي، وتحديد احتياجات التلاميذ والسعر المناسب." onclick="revealSingleCell(this, event)">
+              <span class="cell-placeholder"><i class="fa-solid fa-eye"></i> انقر لكشف الدور والتطبيق</span>
+            </td>
+          </tr>
+          <tr>
+            <td style="text-align:center;font-weight:900;color:var(--amber);">02</td>
+            <td style="color:var(--teal-dark);font-weight:900;">الدراسة التقنية</td>
+            <td class="secret-cell" data-ans="تصميم القطعتين (الحامل والسند)، اختيار مادة الصنع (خشب الصنوبر)، وإعداد الملف التقني." onclick="revealSingleCell(this, event)">
+              <span class="cell-placeholder"><i class="fa-solid fa-eye"></i> انقر لكشف الدور والتطبيق</span>
+            </td>
+          </tr>
+          <tr>
+            <td style="text-align:center;font-weight:900;color:var(--amber);">03</td>
+            <td style="color:var(--teal-dark);font-weight:900;">دراسة التصنيع</td>
+            <td class="secret-cell" data-ans="إنجاز التحولات على الخشب (قص، تفريز المجرى، تجميع) بأقل تكلفة وأفضل جودة وأسرع وقت." onclick="revealSingleCell(this, event)">
+              <span class="cell-placeholder"><i class="fa-solid fa-eye"></i> انقر لكشف الدور والتطبيق</span>
+            </td>
+          </tr>
+          <tr>
+            <td style="text-align:center;font-weight:900;color:var(--amber);">04</td>
+            <td style="color:var(--teal-dark);font-weight:900;">دراسة المراقبة</td>
+            <td class="secret-cell" data-ans="مراقبة مطابقة الحامل للأبعاد والوثائق التقنية (التأكد من سلاسة انزلاق السند)." onclick="revealSingleCell(this, event)">
+              <span class="cell-placeholder"><i class="fa-solid fa-eye"></i> انقر لكشف الدور والتطبيق</span>
+            </td>
+          </tr>
+          <tr>
+            <td style="text-align:center;font-weight:900;color:var(--amber);">05</td>
+            <td style="color:var(--teal-dark);font-weight:900;">الدراسة التجارية</td>
+            <td class="secret-cell" data-ans="إدخال المنتج للسوق عبر اختيار مسالك التوزيع (المكتبات) والدعائم الإشهارية." onclick="revealSingleCell(this, event)">
+              <span class="cell-placeholder"><i class="fa-solid fa-eye"></i> انقر لكشف الدور والتطبيق</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 9: 3. المؤسسة (30 دقيقة) — نشاط 03 + تعريف المؤسسة
+========================================================= -->
+<section class="slide">
+  <div class="slide-head">
+    <div>
+      <div class="kicker"><i class="fa-solid fa-industry"></i> 3. المؤسسة • 30 دقيقة</div>
+      <h2 class="stitle">نشاط 03 وتعريف المؤسسة</h2>
+    </div>
+    <div class="slide-badge amber">تحدي 1000 نسخة</div>
+  </div>
+
+  <div class="wrap" style="display:flex;flex-direction:column;gap:18px;">
+    <div class="card" style="border-right:7px solid var(--navy);display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+        <div style="background:var(--amber-bg);border:2px solid var(--amber);border-radius:14px;padding:10px 22px;text-align:center;flex-shrink:0;">
+          <div class="ltr" style="font-size:38px;font-weight:900;color:var(--amber);line-height:1;">1000</div>
+          <div style="font-size:15px;font-weight:900;color:#B45309;">نسخة مطلوبة</div>
+        </div>
+        <div style="flex:1;font-size:21px;font-weight:900;color:var(--navy);line-height:1.65;">
+          <span style="color:var(--amber);">نشاط 03:</span> أُعجب زملاؤك بفكرة «حامل الكتب الانضباطي»، وطلبوا توفير 1000 نسخة منه قبل الدخول المدرسي. هل يمكنك إنجاز هذه الكمية وحدك في المنزل؟ وما العناصر اللازمة لذلك؟
+        </div>
+      </div>
+
+      <div class="reveal-box" onclick="toggleReveal(this)">
+        <div class="placeholder"><i class="fa-solid fa-hand-pointer"></i> انقر لكشف إجابة نشاط 03</div>
+        <div class="answer-content" style="font-size:21px;font-weight:800;color:var(--ans);line-height:1.7;">
+          لا، بل نحتاج إلى «مؤسسة» منظمة تضم موارد أولية (خشب)، آلات وأدوات، عمالاً، وزبائن لإنتاج وتسويق هذه الكمية.
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="border-top:6px solid var(--teal);padding:20px 24px;">
+      <div class="card-title" style="color:var(--teal-dark);font-size:23px;">
+        <i class="fa-solid fa-building"></i> المؤسسة
+      </div>
+      <div class="reveal-box teal-theme" onclick="toggleReveal(this)">
+        <div class="placeholder"><i class="fa-solid fa-pen-nib"></i> انقر لإظهار تعريف المؤسسة</div>
+        <div class="answer-content" style="font-size:23px;font-weight:900;color:var(--navy);line-height:1.8;">
+          هي مجموعة منظمة مكونة من موارد بشرية ومادية ومعارف أدائية تعمل على تلبية احتياجات الزبائن وتحقيق الفوائد (تنمية رأس المال وضمان مناصب الشغل).
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 10: أ. تصنيف المؤسسات حسب طبيعة الإنتاج (كشف كل خلية بالواحدة)
+========================================================= -->
+<section class="slide">
+  <div class="slide-head">
+    <div>
+      <div class="kicker"><i class="fa-solid fa-sitemap"></i> 3. المؤسسة • أ</div>
+      <h2 class="stitle">تصنيف المؤسسات حسب طبيعة الإنتاج</h2>
+    </div>
+    <div class="slide-badge teal">انقر على كل خلية لكشفها بالواحدة</div>
+  </div>
+
+  <div class="wrap">
+    <div class="card" style="padding:14px 16px;">
+      <table class="edu-tbl" style="font-size:20px;">
+        <thead>
+          <tr>
+            <th class="teal-th" style="width:26%;">نوع المؤسسة</th>
+            <th style="width:37%;">دورها</th>
+            <th style="width:37%;">مثال مرتبط بمشروعنا</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="color:var(--teal-dark);font-weight:900;">
+              <i class="fa-solid fa-industry" style="color:var(--navy);margin-left:8px;"></i> مؤسسة إنتاجية
+            </td>
+            <td class="secret-cell" data-ans="تحول المواد الأولية إلى منتوجات" onclick="revealSingleCell(this, event)">
+              <span class="cell-placeholder"><i class="fa-solid fa-eye"></i> كشف الدور</span>
+            </td>
+            <td class="secret-cell" data-ans="مصنع / ورشة النجارة (صنع الحامل)" onclick="revealSingleCell(this, event)">
+              <span class="cell-placeholder"><i class="fa-solid fa-eye"></i> كشف المثال</span>
+            </td>
+          </tr>
+          <tr>
+            <td style="color:var(--teal-dark);font-weight:900;">
+              <i class="fa-solid fa-store" style="color:var(--teal);margin-left:8px;"></i> مؤسسة تجارية
+            </td>
+            <td class="secret-cell" data-ans="تشتري وتسوق المنتوجات" onclick="revealSingleCell(this, event)">
+              <span class="cell-placeholder"><i class="fa-solid fa-eye"></i> كشف الدور</span>
+            </td>
+            <td class="secret-cell" data-ans="المكتبات التجارية (بيع الحامل)" onclick="revealSingleCell(this, event)">
+              <span class="cell-placeholder"><i class="fa-solid fa-eye"></i> كشف المثال</span>
+            </td>
+          </tr>
+          <tr>
+            <td style="color:var(--teal-dark);font-weight:900;">
+              <i class="fa-solid fa-truck-fast" style="color:var(--amber);margin-left:8px;"></i> مؤسسة خدماتية
+            </td>
+            <td class="secret-cell" data-ans="تقدم خدمات للزبائن" onclick="revealSingleCell(this, event)">
+              <span class="cell-placeholder"><i class="fa-solid fa-eye"></i> كشف الدور</span>
+            </td>
+            <td class="secret-cell" data-ans="شركة النقل والتوصيل / البريد" onclick="revealSingleCell(this, event)">
+              <span class="cell-placeholder"><i class="fa-solid fa-eye"></i> كشف المثال</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 11: ب. هيكلة المؤسسة (مطابقة حرفياً للوثيقة — كشف بالواحدة)
+========================================================= -->
+<section class="slide">
+  <div class="slide-head" style="margin-bottom:12px;">
+    <div>
+      <div class="kicker"><i class="fa-solid fa-diagram-successor"></i> 3. المؤسسة • ب</div>
+      <h2 class="stitle">هيكلة المؤسسة (المصالح الخمس الأساسية)</h2>
+    </div>
+    <div class="slide-badge amber">انقر على كل فراغ لإكماله</div>
+  </div>
+
+  <div class="wrap" style="display:flex;flex-direction:column;align-items:center;">
+    <div class="diagram-node navy-fill" style="padding:13px 58px;font-size:24px;font-weight:900;border-radius:12px;">
+      <span><i class="fa-solid fa-building-columns" style="color:var(--amber-light);margin-left:8px;"></i> الإدارة العامة</span>
+    </div>
+
+    <!-- خطوط الربط الهرمية المتجهية -->
+    <svg viewBox="0 0 1000 54" style="width:100%;max-width:1100px;height:52px;">
+      <line x1="500" y1="0" x2="500" y2="24" stroke="#1B365D" stroke-width="3.2"/>
+      <line x1="95" y1="24" x2="905" y2="24" stroke="#1B365D" stroke-width="3.2"/>
+      <line x1="95" y1="24" x2="95" y2="50" stroke="#1B365D" stroke-width="3"/>
+      <line x1="297" y1="24" x2="297" y2="50" stroke="#1B365D" stroke-width="3"/>
+      <line x1="500" y1="24" x2="500" y2="50" stroke="#D97706" stroke-width="3.6"/>
+      <line x1="703" y1="24" x2="703" y2="50" stroke="#1B365D" stroke-width="3"/>
+      <line x1="905" y1="24" x2="905" y2="50" stroke="#1B365D" stroke-width="3"/>
+    </svg>
+
+    <div style="display:grid;grid-template-columns:repeat(5, 1fr);gap:14px;width:100%;">
+      <div class="card" style="text-align:center;border-top:5px solid var(--navy);padding:18px 10px;">
+        <i class="fa-solid fa-coins" style="font-size:28px;color:var(--navy);margin-bottom:8px;"></i>
+        <div style="font-size:19px;font-weight:900;color:var(--navy);margin-bottom:10px;">
+          مصلحة <span class="blank-chip" style="min-width:82px;" data-ans="مالية" onclick="revealBlank(this)">........</span>
+        </div>
+        <div style="font-size:17px;font-weight:700;color:var(--muted);line-height:1.7;">محاسبة<br>تسيير الأموال</div>
+      </div>
+
+      <div class="card" style="text-align:center;border-top:5px solid var(--navy);padding:18px 10px;">
+        <i class="fa-solid fa-users-gear" style="font-size:28px;color:var(--navy);margin-bottom:8px;"></i>
+        <div style="font-size:19px;font-weight:900;color:var(--navy);margin-bottom:10px;">
+          مصلحة <span class="blank-chip" style="min-width:82px;" data-ans="إدارية" onclick="revealBlank(this)">........</span>
+        </div>
+        <div style="font-size:17px;font-weight:700;color:var(--muted);line-height:1.7;">تسيير العمال<br>قضايا قانونية</div>
+      </div>
+
+      <div class="card" style="text-align:center;background:var(--amber-bg);border:2.5px solid var(--amber);padding:18px 10px;">
+        <i class="fa-solid fa-compass-drafting" style="font-size:28px;color:var(--amber);margin-bottom:8px;"></i>
+        <div style="font-size:20px;font-weight:900;color:#B45309;margin-bottom:10px;">مصلحة تقنية</div>
+        <div style="font-size:17.5px;font-weight:800;line-height:2.1;">
+          <span class="blank-chip" style="min-width:120px;" data-ans="دراسة وإنجاز" onclick="revealBlank(this)">............</span><br>
+          <span class="blank-chip" style="min-width:96px;" data-ans="ومراقبة" onclick="revealBlank(this)">..........</span>
+        </div>
+      </div>
+
+      <div class="card" style="text-align:center;border-top:5px solid var(--navy);padding:18px 10px;">
+        <i class="fa-solid fa-cart-shopping" style="font-size:28px;color:var(--navy);margin-bottom:8px;"></i>
+        <div style="font-size:19px;font-weight:900;color:var(--navy);margin-bottom:10px;">
+          مصلحة <span class="blank-chip" style="min-width:82px;" data-ans="تجارية" onclick="revealBlank(this)">........</span>
+        </div>
+        <div style="font-size:17px;font-weight:700;color:var(--muted);line-height:1.7;">شراء وتموين<br>بيع وما بعد البيع</div>
+      </div>
+
+      <div class="card" style="text-align:center;border-top:5px solid var(--navy);padding:18px 10px;">
+        <i class="fa-solid fa-bullhorn" style="font-size:28px;color:var(--navy);margin-bottom:8px;"></i>
+        <div style="font-size:19px;font-weight:900;color:var(--navy);margin-bottom:10px;">
+          مصلحة <span class="blank-chip" style="min-width:82px;" data-ans="تسويقية" onclick="revealBlank(this)">........</span>
+        </div>
+        <div style="font-size:17px;font-weight:700;color:var(--muted);line-height:1.7;">دراسة السوق<br>العرض والإشهار</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 12: ج. المحيط الاقتصادي للمؤسسة (نفس التموضع المكاني للوثيقة)
+========================================================= -->
+<section class="slide">
+  <div class="slide-head" style="margin-bottom:10px;">
+    <div>
+      <div class="kicker"><i class="fa-solid fa-globe"></i> 3. المؤسسة • ج</div>
+      <h2 class="stitle">المحيط الاقتصادي للمؤسسة</h2>
+    </div>
+    <div class="slide-badge teal">انقر على كل عنصر لإكمال المخطط بالواحد</div>
+  </div>
+
+  <div class="env-grid">
+    <!-- العمود الأيمن: رؤوس الأموال + المنافسة -->
+    <div style="display:flex;flex-direction:column;gap:22px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="env-pill node-reveal" style="flex:1;" onclick="revealDiagramNode(this)">
+          <div class="node-ph"><i class="fa-solid fa-hand-pointer"></i> عنصر محيطي</div>
+          <div class="node-ans" style="font-size:18px;font-weight:900;color:var(--teal-dark);">رؤوس الأموال<br>والقروض</div>
+        </div>
+        <i class="fa-solid fa-arrow-left" style="font-size:22px;color:var(--teal);"></i>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="env-pill node-reveal" style="flex:1;" onclick="revealDiagramNode(this)">
+          <div class="node-ph"><i class="fa-solid fa-hand-pointer"></i> عنصر محيطي</div>
+          <div class="node-ans" style="font-size:18px;font-weight:900;color:var(--teal-dark);">المنافسة<br>واحتياج المستهلك</div>
+        </div>
+        <i class="fa-solid fa-arrow-left" style="font-size:22px;color:var(--teal);"></i>
+      </div>
+    </div>
+
+    <!-- العمود الأوسط: وسائل الإنتاج -> المؤسسة -> الصفقة -> الزبائن -->
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+      <div class="env-pill node-reveal" style="width:88%;" onclick="revealDiagramNode(this)">
+        <div class="node-ph"><i class="fa-solid fa-hand-pointer"></i> عنصر محيطي</div>
+        <div class="node-ans" style="font-size:18px;font-weight:900;color:var(--teal-dark);">وسائل الإنتاج<br><span style="font-size:15px;color:var(--ans);">(الآلات والتجهيزات)</span></div>
+      </div>
+
+      <i class="fa-solid fa-arrow-down" style="font-size:22px;color:var(--teal);"></i>
+
+      <div class="diagram-node navy-fill" style="width:84%;padding:15px 24px;font-size:28px;font-weight:900;border-radius:16px;">
+        المؤسسة
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:center;gap:12px;width:100%;">
+        <div style="flex:1;"></div>
+        <i class="fa-solid fa-arrow-down" style="font-size:26px;color:var(--amber);"></i>
+        <div style="flex:1.4;font-size:14.5px;font-weight:800;color:var(--navy);line-height:1.4;">مراعاة، الأسهم،<br>الفوائد، تمويل ذاتي</div>
+      </div>
+
+      <div class="diagram-node amber node-reveal" style="width:92%;min-height:58px;padding:8px 16px;" onclick="revealDiagramNode(this)">
+        <div class="node-ph" style="flex-direction:row;"><i class="fa-solid fa-hand-pointer"></i> انقر للملء</div>
+        <div class="node-ans" style="font-size:22px;font-weight:900;color:#B45309;">الصفقة</div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:center;gap:12px;width:100%;">
+        <div style="flex:1;"></div>
+        <i class="fa-solid fa-arrow-down" style="font-size:26px;color:var(--amber);"></i>
+        <div style="flex:1.4;font-size:16px;font-weight:900;color:var(--navy);">التلبية</div>
+      </div>
+
+      <div class="diagram-node node-reveal" style="width:92%;min-height:58px;padding:8px 16px;" onclick="revealDiagramNode(this)">
+        <div class="node-ph" style="flex-direction:row;"><i class="fa-solid fa-hand-pointer"></i> انقر للملء</div>
+        <div class="node-ans" style="font-size:22px;font-weight:900;color:var(--navy);">الزبائن</div>
+      </div>
+    </div>
+
+    <!-- العمود الأيسر: المواد الأولية + اليد العاملة -->
+    <div style="display:flex;flex-direction:column;gap:22px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <i class="fa-solid fa-arrow-right" style="font-size:22px;color:var(--teal);"></i>
+        <div class="env-pill node-reveal" style="flex:1;" onclick="revealDiagramNode(this)">
+          <div class="node-ph"><i class="fa-solid fa-hand-pointer"></i> عنصر محيطي</div>
+          <div class="node-ans" style="font-size:18px;font-weight:900;color:var(--teal-dark);">المواد الأولية<br>والطاقة</div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:10px;">
+        <i class="fa-solid fa-arrow-right" style="font-size:22px;color:var(--teal);"></i>
+        <div class="env-pill node-reveal" style="flex:1;" onclick="revealDiagramNode(this)">
+          <div class="node-ph"><i class="fa-solid fa-hand-pointer"></i> عنصر محيطي</div>
+          <div class="node-ans" style="font-size:18px;font-weight:900;color:var(--teal-dark);">اليد العاملة<br><span style="font-size:15px;color:var(--ans);">(الكفاءات)</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 13: 4. تقويم مرحلي: تحدي التقني الصغير (10 دقائق) — تفاعلي بالكامل
+========================================================= -->
+<section class="slide">
+  <div class="slide-head" style="margin-bottom:10px;">
+    <div>
+      <div class="kicker amber"><i class="fa-solid fa-award"></i> 4. تقويم مرحلي • 10 دقائق</div>
+      <h2 class="stitle">تحدي التقني الصغير</h2>
+    </div>
+    <div class="timer-pill">
+      <i class="fa-regular fa-clock" style="color:var(--amber-light);"></i>
+      <span class="timer-num" id="timerDisplay">10:00</span>
+      <button class="mini-tool" id="timerToggleBtn" style="background:var(--teal);padding:3px 10px;">ابدأ</button>
+      <button class="mini-tool" id="timerResetBtn" style="background:rgba(255,255,255,.18);padding:3px 8px;" title="إعادة"><i class="fa-solid fa-rotate-right"></i></button>
+    </div>
+  </div>
+
+  <div class="grid-2" style="align-items:start;">
+    <!-- العمود الأيمن: نص الوضعية + السؤالين 1 و 2 -->
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div class="card" style="background:var(--amber-bg);border:2px solid var(--amber);padding:13px 16px;">
+        <p style="font-size:18.5px;font-weight:800;color:var(--navy);line-height:1.65;">
+          قررت <b style="color:#B45309;">الشركة الوطنية للصناعات الميكانيكية</b> إنتاج <b style="color:var(--teal-dark);">1000 وحدة</b> من <b>«مفاتيح الربط»</b> المصنوعة من الفولاذ لتسويقها في السوق الوطنية.
+        </p>
+      </div>
+
+      <div class="card" style="padding:13px 16px;border-right:6px solid var(--navy);">
+        <div style="font-size:18px;font-weight:900;color:var(--navy);margin-bottom:8px;">
+          <span style="color:var(--amber);">1.</span> ما هو <b>تصنيف</b> الشركة الوطنية للصناعات الميكانيكية حسب طبيعة إنتاجها؟
+        </div>
+        <div class="reveal-box" onclick="toggleReveal(this)" style="padding:10px 14px;">
+          <div class="placeholder" style="font-size:15.5px;"><i class="fa-solid fa-eye"></i> انقر لكشف الحل النموذجي</div>
+          <div class="answer-content" style="font-size:17.5px;font-weight:800;color:var(--ans);line-height:1.6;">
+            مؤسسة ذات طابع إنتاجي (لأنها تحول المادة الأولية «الفولاذ» إلى منتوج نهائي «مفتاح الربط»).
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:13px 16px;border-right:6px solid var(--teal);">
+        <div style="font-size:18px;font-weight:900;color:var(--navy);margin-bottom:8px;">
+          <span style="color:var(--amber);">2.</span> في أي <b>مصلحة</b> داخل الشركة يتم رسم المخططات التقنية لمفتاح الربط وتحديد أبعاده؟
+        </div>
+        <div class="reveal-box teal-theme" onclick="toggleReveal(this)" style="padding:10px 14px;">
+          <div class="placeholder" style="font-size:15.5px;"><i class="fa-solid fa-eye"></i> انقر لكشف الحل النموذجي</div>
+          <div class="answer-content" style="font-size:18px;font-weight:900;color:var(--teal-dark);">
+            في المصلحة التقنية (مكتب الدراسات).
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- العمود الأيسر: السؤال 3 (صحيح / خطأ التفاعلي مع التصحيح) -->
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div style="font-size:18px;font-weight:900;color:var(--navy);padding:2px 4px;">
+        <span style="color:var(--amber);">3.</span> ضع العلامة (✓) أمام العبارة الصحيحة، وصحح الخطأ إن وجد:
+      </div>
+
+      <div class="tf-card" id="tfCard0" data-correct="false">
+        <div style="font-size:16.5px;font-weight:800;color:var(--navy);">
+          • يُعدّ «الفولاذ» في بداية المسعى التكنولوجي منتجاً نهائياً.
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="tf-btn" onclick="checkTF(0, true, this)"><i class="fa-solid fa-check"></i> صحيح (✓)</button>
+          <button class="tf-btn" onclick="checkTF(0, false, this)"><i class="fa-solid fa-xmark"></i> خطأ (×)</button>
+        </div>
+        <div class="tf-feedback">
+          <b style="color:var(--crimson);">(×) خطأ —</b> التصحيح: يُعدّ مادة أولية (مادة عمل في حالتها الأولية).
+        </div>
+      </div>
+
+      <div class="tf-card" id="tfCard1" data-correct="true">
+        <div style="font-size:16.5px;font-weight:800;color:var(--navy);">
+          • تهدف «دراسة المراقبة» إلى التأكد من جودة المنتج ومطابقته للملف التقني.
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="tf-btn" onclick="checkTF(1, true, this)"><i class="fa-solid fa-check"></i> صحيح (✓)</button>
+          <button class="tf-btn" onclick="checkTF(1, false, this)"><i class="fa-solid fa-xmark"></i> خطأ (×)</button>
+        </div>
+        <div class="tf-feedback" style="border-right-color:var(--emerald);color:var(--emerald);">
+          <b>(✓) عبارة صحيحة.</b>
+        </div>
+      </div>
+
+      <div class="tf-card" id="tfCard2" data-correct="false">
+        <div style="font-size:16.5px;font-weight:800;color:var(--navy);">
+          • محل بيع العتاد (الخردوات) الذي يشتري مفاتيح الربط ويبيعها للزبائن هو مؤسسة خدماتية.
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="tf-btn" onclick="checkTF(2, true, this)"><i class="fa-solid fa-check"></i> صحيح (✓)</button>
+          <button class="tf-btn" onclick="checkTF(2, false, this)"><i class="fa-solid fa-xmark"></i> خطأ (×)</button>
+        </div>
+        <div class="tf-feedback">
+          <b style="color:var(--crimson);">(×) خطأ —</b> التصحيح: هو مؤسسة ذات طابع تجاري (تقوم بشراء وتسويق المنتوجات).
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<!-- =========================================================
+     نافذة التكبير بملء الشاشة للرسومات (Lightbox: صور + PDF)
+========================================================= -->
+<div class="modal-backdrop" id="lightboxModal" onclick="closeLightbox()">
+  <div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;" onclick="event.stopPropagation()">
+    <img id="lightboxImg" src="" alt="معاينة الرسم">
+    <iframe id="lightboxPdf" src="" title="معاينة ملف PDF"></iframe>
+    <div style="display:flex;gap:10px;">
+      <button class="action-btn teal" id="lbZoomInBtn" onclick="zoomLightbox(0.25)"><i class="fa-solid fa-magnifying-glass-plus"></i> تكبير</button>
+      <button class="action-btn ghost" id="lbZoomOutBtn" onclick="zoomLightbox(-0.25)"><i class="fa-solid fa-magnifying-glass-minus"></i> تصغير</button>
+      <button class="action-btn amber" onclick="closeLightbox()"><i class="fa-solid fa-xmark"></i> إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     مدير وسائط المشروع (إدراج PNG / JPG / PDF / MP4 مباشرة)
+========================================================= -->
+<div class="modal-backdrop" id="mediaModal" onclick="closeMediaModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--border);padding-bottom:10px;margin-bottom:14px;">
+      <h3 style="font-size:22px;font-weight:900;color:var(--navy);"><i class="fa-solid fa-photo-film" style="color:var(--amber);"></i> مدير صور وفيديوهات المشروع</h3>
+      <button class="action-btn ghost" onclick="closeMediaModal()" style="padding:6px 14px;"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <p style="font-size:15.5px;font-weight:700;color:var(--muted);margin-bottom:14px;line-height:1.7;">
+      <b>الطريقة 1 (مثل LaTeX):</b> ضع ملفاتك في <b>نفس مجلد ملف HTML</b> بصيغة (<span class="ltr">PNG / JPG / PDF / MP4</span>) ليتم استدعاؤها تلقائياً.<br>
+      <b>الطريقة 2 (الإدراج الفوري):</b> اختر مباشرةً أي ملف صورة (<span class="ltr">PNG / JPG</span>) أو مستند (<span class="ltr">PDF</span>) أو فيديو (<span class="ltr">MP4</span>) من جهازك لكل خانة:
+    </p>
+    <div id="mediaManagerRows" style="display:flex;flex-direction:column;gap:10px;"></div>
+  </div>
+</div>
+
+<input type="file" id="hiddenFilePicker" accept=".png,.jpg,.jpeg,.webp,.pdf,.mp4,.webm,image/*,application/pdf,video/*" style="display:none;">
+
+<script>
+/* =========================================================
+   1. إعداد ملفات المشروع الافتراضية (يدعم PNG / JPG / PDF / MP4)
+========================================================= */
+const MEDIA_CONFIG = {
+  book_holder: { label: 'صورة المنتج: حامل الكتب الانضباطي (PNG / JPG / PDF / MP4)', src: 'book_holder.jpg', type: 'image' },
+  exploded:    { label: 'الرسم المنظوري المفكك لحامل الكتب (PNG / JPG / PDF / MP4)', src: 'exploded.png',    type: 'image' }
+};
+
+let pendingSlotKey = null;
+
+function isVideoFile(name){ return /\.(mp4|webm|ogg)$/i.test(name); }
+function isPdfFile(name){ return /\.pdf$/i.test(name); }
+
+function renderSlot(slotKey){
+  const cfg = MEDIA_CONFIG[slotKey];
+  const frames = document.querySelectorAll(`.media-frame[data-slot="${slotKey}"]`);
+  const isVid = cfg.type === 'video' || isVideoFile(cfg.src);
+  const isPdf = cfg.type === 'pdf' || isPdfFile(cfg.src);
+
+  frames.forEach(frame => {
+    frame.classList.remove('missing');
+    if(isVid){
+      frame.innerHTML = `
+        <video class="media-el" src="${cfg.src}" controls autoplay loop muted playsinline></video>
+        <div class="media-fallback">
+          <i class="fa-solid fa-film" style="font-size:38px;color:var(--amber);"></i>
+          <div style="font-size:17px;font-weight:900;">${cfg.label}</div>
+          <div style="font-size:14px;color:var(--muted);">ضع الملف <b class="ltr">${cfg.src}</b> بجانب العرض أو اختره الآن:</div>
+          <button class="action-btn amber" onclick="pickFileForSlot('${slotKey}')"><i class="fa-solid fa-upload"></i> اختيار PNG / JPG / PDF / فيديو</button>
+        </div>
+        <div class="media-toolbar">
+          <button class="mini-tool" onclick="pickFileForSlot('${slotKey}')"><i class="fa-solid fa-upload"></i> تغيير</button>
+        </div>
+      `;
+      const v = frame.querySelector('video');
+      v.onerror = () => frame.classList.add('missing');
+    } else if(isPdf){
+      frame.innerHTML = `
+        <iframe class="media-el pdf-el" src="${cfg.src}#toolbar=0&navpanes=0&view=Fit" title="${cfg.label}"></iframe>
+        <div class="media-toolbar">
+          <button class="mini-tool zoom-only" onclick="openLightbox('${cfg.src}', 'pdf')"><i class="fa-solid fa-magnifying-glass-plus"></i> تكبير PDF</button>
+          <button class="mini-tool" onclick="pickFileForSlot('${slotKey}')"><i class="fa-solid fa-upload"></i> استبدال</button>
+        </div>
+      `;
+    } else {
+      frame.innerHTML = `
+        <img class="media-el" src="${cfg.src}" alt="${cfg.label}" onclick="openLightbox('${cfg.src}', 'image')">
+        <div class="media-fallback">
+          <i class="fa-regular fa-image" style="font-size:40px;color:var(--teal);"></i>
+          <div style="font-size:17px;font-weight:900;">${cfg.label}</div>
+          <div style="font-size:14px;color:var(--muted);">ضع الملف <b class="ltr">${cfg.src}</b> في نفس المجلد أو أدرج ملف <b class="ltr">PNG / JPG / PDF / MP4</b> مباشرة:</div>
+          <button class="action-btn teal" onclick="pickFileForSlot('${slotKey}')"><i class="fa-solid fa-upload"></i> إدراج ملف (PNG / JPG / PDF / فيديو)</button>
+        </div>
+        <div class="media-toolbar">
+          <button class="mini-tool zoom-only" onclick="openLightbox('${cfg.src}', 'image')"><i class="fa-solid fa-magnifying-glass-plus"></i> تكبير</button>
+          <button class="mini-tool" onclick="pickFileForSlot('${slotKey}')"><i class="fa-solid fa-upload"></i> استبدال</button>
+        </div>
+      `;
+      const img = frame.querySelector('img');
+      img.onerror = () => {
+        if(!img.dataset.triedJpg && /\.png$/i.test(cfg.src)){
+          img.dataset.triedJpg = '1';
+          img.src = cfg.src.replace(/\.png$/i, '.jpg');
+        } else {
+          frame.classList.add('missing');
+        }
+      };
+    }
+  });
+}
+
+function renderAllSlots(){ Object.keys(MEDIA_CONFIG).forEach(renderSlot); }
+
+function pickFileForSlot(slotKey){
+  pendingSlotKey = slotKey;
+  const picker = document.getElementById('hiddenFilePicker');
+  picker.value = '';
+  picker.click();
+}
+
+document.getElementById('hiddenFilePicker').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if(!file || !pendingSlotKey) return;
+  const objUrl = URL.createObjectURL(file);
+  MEDIA_CONFIG[pendingSlotKey].src = objUrl;
+  if(file.type === 'application/pdf' || /\.pdf$/i.test(file.name)){
+    MEDIA_CONFIG[pendingSlotKey].type = 'pdf';
+  } else if(file.type.startsWith('video/') || isVideoFile(file.name)){
+    MEDIA_CONFIG[pendingSlotKey].type = 'video';
+  } else {
+    MEDIA_CONFIG[pendingSlotKey].type = 'image';
+  }
+  MEDIA_CONFIG[pendingSlotKey].fileName = file.name;
+  renderSlot(pendingSlotKey);
+  buildMediaModalRows();
+  playTone(700, 0.1, 'triangle', 0.08);
+});
+
+function buildMediaModalRows(){
+  const box = document.getElementById('mediaManagerRows');
+  box.innerHTML = Object.entries(MEDIA_CONFIG).map(([key, cfg]) => `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;background:#F8FAFC;border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;flex-wrap:wrap;">
+      <div>
+        <div style="font-size:16px;font-weight:900;color:var(--navy);">${cfg.label}</div>
+        <div style="font-size:13.5px;color:var(--teal-dark);font-weight:700;">الملف: <span class="ltr">${cfg.fileName || cfg.src}</span></div>
+      </div>
+      <button class="action-btn teal" style="padding:7px 14px;font-size:14px;" onclick="pickFileForSlot('${key}')">
+        <i class="fa-solid fa-folder-open"></i> رفع PNG / JPG / PDF / فيديو
+      </button>
+    </div>
+  `).join('');
+}
+
+function openMediaModal(){ buildMediaModalRows(); document.getElementById('mediaModal').classList.add('open'); }
+function closeMediaModal(){ document.getElementById('mediaModal').classList.remove('open'); }
+document.getElementById('openMediaBtn').addEventListener('click', (e) => { e.stopPropagation(); openMediaModal(); });
+
+/* نافذة التكبير Lightbox (صور + PDF) */
+let lbScale = 1;
+function openLightbox(src, type = 'image'){
+  lbScale = 1;
+  const img = document.getElementById('lightboxImg');
+  const pdf = document.getElementById('lightboxPdf');
+  const zIn = document.getElementById('lbZoomInBtn');
+  const zOut = document.getElementById('lbZoomOutBtn');
+  if(type === 'pdf'){
+    img.style.display = 'none';
+    pdf.src = src + '#view=Fit';
+    pdf.style.display = 'block';
+    zIn.style.display = 'none';
+    zOut.style.display = 'none';
+  } else {
+    pdf.style.display = 'none';
+    pdf.src = '';
+    img.src = src;
+    img.style.transform = 'scale(1)';
+    img.style.display = 'block';
+    zIn.style.display = 'inline-flex';
+    zOut.style.display = 'inline-flex';
+  }
+  document.getElementById('lightboxModal').classList.add('open');
+}
+function zoomLightbox(delta){
+  lbScale = Math.max(0.75, Math.min(2.75, lbScale + delta));
+  document.getElementById('lightboxImg').style.transform = `scale(${lbScale})`;
+}
+function closeLightbox(){
+  document.getElementById('lightboxModal').classList.remove('open');
+  document.getElementById('lightboxPdf').src = '';
+}
+
+/* =========================================================
+   2. المؤثرات الصوتية وملء الشاشة
+========================================================= */
+let soundEnabled = true;
+let audioCtx = null;
+
+function getAudioCtx(){
+  if(!audioCtx){
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if(Ctx) audioCtx = new Ctx();
+  }
+  if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function playTone(freq = 520, duration = 0.08, type = 'sine', volume = 0.08){
+  if(!soundEnabled) return;
+  try{
+    const ctx = getAudioCtx();
+    if(!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    gain.gain.setValueAtTime(volume, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + duration);
+  }catch(_){}
+}
+
+function playSuccessChord(){
+  [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+    setTimeout(() => playTone(f, 0.22, 'triangle', 0.09), idx * 90);
+  });
+}
+
+function playErrorBuzz(){
+  playTone(170, 0.16, 'sawtooth', 0.07);
+  setTimeout(() => playTone(135, 0.2, 'sawtooth', 0.07), 130);
+}
+
+document.getElementById('soundBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  soundEnabled = !soundEnabled;
+  const icon = document.querySelector('#soundBtn i');
+  icon.className = soundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
+  if(soundEnabled) playTone(600, 0.07, 'sine', 0.07);
+});
+
+document.getElementById('fsBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  try{
+    if(!document.fullscreenElement){ document.documentElement.requestFullscreen(); }
+    else { document.exitFullscreen(); }
+  }catch(_){}
+});
+
+document.addEventListener('fullscreenchange', () => {
+  const icon = document.querySelector('#fsBtn i');
+  icon.className = document.fullscreenElement ? 'fa-solid fa-compress' : 'fa-solid fa-expand';
+});
+
+/* =========================================================
+   3. محرك التنقل (لوحة المفاتيح + زر الفأرة الأيسر للتالي والأيمن للسابق)
+========================================================= */
+const slides = Array.from(document.querySelectorAll('.slide'));
+const TOTAL = slides.length;
+let current = 0;
+
+function updateUI(){
+  slides.forEach((s, i) => s.classList.toggle('active', i === current));
+  document.getElementById('progress-fill').style.width = ((current + 1) / TOTAL * 100) + '%';
+  document.getElementById('counter').textContent = (current + 1) + ' / ' + TOTAL;
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').disabled = current === TOTAL - 1;
+}
+function goTo(idx){ if(idx >= 0 && idx < TOTAL){ current = idx; updateUI(); playTone(440, 0.05, 'sine', 0.04); } }
+function goNext(){ if(current < TOTAL - 1) goTo(current + 1); }
+function goPrev(){ if(current > 0) goTo(current - 1); }
+
+document.getElementById('nextBtn').addEventListener('click', (e) => { e.stopPropagation(); goNext(); });
+document.getElementById('prevBtn').addEventListener('click', (e) => { e.stopPropagation(); goPrev(); });
+
+document.addEventListener('click', (e) => {
+  if(e.button !== 0) return;
+  if(document.querySelector('.modal-backdrop.open')) return;
+  if(e.target.closest('button, a, input, select, textarea, video, iframe, .reveal-box, .blank-chip, .secret-cell, .node-reveal, .tf-card, .timer-pill, .top-tools, .navbtn, .media-toolbar, img.media-el, [onclick]')) return;
+  goNext();
+});
+
+document.addEventListener('contextmenu', (e) => {
+  e.preventDefault();
+  if(document.querySelector('.modal-backdrop.open')){
+    closeLightbox();
+    closeMediaModal();
+    return;
+  }
+  goPrev();
+});
+
+document.addEventListener('keydown', (e) => {
+  if(e.key === 'Escape'){ closeLightbox(); closeMediaModal(); return; }
+  if(e.key === 'ArrowLeft' || e.key === 'PageDown'){ e.preventDefault(); goNext(); }
+  else if(e.key === 'ArrowRight' || e.key === 'PageUp'){ e.preventDefault(); goPrev(); }
+  else if(e.key.toLowerCase() === 'f'){ document.getElementById('fsBtn').click(); }
+  else if(e.key.toLowerCase() === 'r'){ revealNextOneInSlide(); }
+});
+
+/* =========================================================
+   4. كشف الفراغات وخلايا الجداول والمخططات بالواحدة
+========================================================= */
+function toggleReveal(el){
+  if(!el.classList.contains('revealed')){
+    el.classList.add('revealed');
+    playTone(660, 0.1, 'triangle', 0.09);
+  }
+}
+
+function revealBlank(el){
+  if(!el.classList.contains('revealed')){
+    el.textContent = el.dataset.ans;
+    el.classList.add('revealed');
+    playTone(720, 0.09, 'triangle', 0.09);
+  }
+}
+
+function revealSingleCell(td, ev){
+  if(ev) ev.stopPropagation();
+  if(!td.classList.contains('cell-revealed')){
+    td.innerHTML = td.dataset.ans;
+    td.classList.add('cell-revealed');
+    playTone(620, 0.08, 'triangle', 0.08);
+  }
+  const tbody = td.closest('tbody');
+  if(tbody){
+    tbody.querySelectorAll('tr').forEach(r => r.classList.remove('active-row'));
+    td.parentElement.classList.add('active-row');
+  }
+}
+
+function revealDiagramNode(el){
+  if(!el.classList.contains('revealed')){
+    el.classList.add('revealed');
+    playTone(640, 0.1, 'triangle', 0.09);
+  }
+}
+
+/* تحريك شريط التحويل في الشريحة 6 مع كشف كل مرحلة بالواحدة */
+function revealTransformNode(step, el){
+  if(!el.classList.contains('revealed')){
+    el.classList.add('revealed');
+    playTone(500 + step * 110, 0.11, 'triangle', 0.09);
+  }
+  const st = document.getElementById('ts' + step);
+  if(st) st.classList.add('lit');
+  if(step >= 2) document.getElementById('trArr1').classList.add('lit');
+  if(step >= 3) document.getElementById('trArr2').classList.add('lit');
+}
+
+/* التحقق من عبارات صحيح/خطأ في التقويم المرحلي */
+function checkTF(idx, chosenVal, btn){
+  const card = document.getElementById('tfCard' + idx);
+  const expected = card.dataset.correct === 'true';
+  card.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('chosen-true', 'chosen-false'));
+
+  if(chosenVal === expected){
+    btn.classList.add(expected ? 'chosen-true' : 'chosen-false');
+    card.classList.remove('solved-err');
+    card.classList.add('solved-ok', 'answered');
+    playSuccessChord();
+  } else {
+    btn.classList.add('chosen-false');
+    card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+    playErrorBuzz();
+  }
+}
+
+/* زر «كشف التالي» أو المفتاح R يكشف عنصراً واحداً فقط في كل نقرة */
+function revealNextOneInSlide(){
+  const s = slides[current];
+
+  const nextBox = s.querySelector('.reveal-box:not(.revealed)');
+  if(nextBox){ toggleReveal(nextBox); return; }
+
+  const nextBlank = s.querySelector('.blank-chip:not(.revealed)');
+  if(nextBlank){ revealBlank(nextBlank); return; }
+
+  const nextNode = s.querySelector('.node-reveal:not(.revealed)');
+  if(nextNode){
+    if(nextNode.id && nextNode.id.startsWith('trNode')){
+      revealTransformNode(Number(nextNode.id.replace('trNode', '')), nextNode);
+    } else {
+      revealDiagramNode(nextNode);
+    }
+    return;
+  }
+
+  const nextCell = s.querySelector('td.secret-cell:not(.cell-revealed)');
+  if(nextCell && nextCell.dataset.ans){
+    revealSingleCell(nextCell);
+    return;
+  }
+
+  const nextTF = s.querySelector('.tf-card:not(.answered)');
+  if(nextTF){
+    const idx = Number(nextTF.id.replace('tfCard', ''));
+    const expected = nextTF.dataset.correct === 'true';
+    const targetBtn = nextTF.querySelectorAll('.tf-btn')[expected ? 0 : 1];
+    checkTF(idx, expected, targetBtn);
+    return;
+  }
+}
+document.getElementById('revealSlideBtn').addEventListener('click', (e) => { e.stopPropagation(); revealNextOneInSlide(); });
+
+/* =========================================================
+   5. مؤقت التقويم المرحلي (10 دقائق — Slide 13)
+========================================================= */
+(function setupTimer(){
+  let seconds = 600, timerId = null;
+  const display = document.getElementById('timerDisplay');
+  const toggleBtn = document.getElementById('timerToggleBtn');
+  const resetBtn = document.getElementById('timerResetBtn');
+
+  function fmt(){
+    const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+    const s = String(seconds % 60).padStart(2, '0');
+    display.textContent = m + ':' + s;
+  }
+  toggleBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if(timerId){
+      clearInterval(timerId); timerId = null; toggleBtn.textContent = 'متابعة';
+    } else {
+      toggleBtn.textContent = 'إيقاف';
+      timerId = setInterval(() => {
+        if(seconds > 0){ seconds--; fmt(); }
+        else { clearInterval(timerId); timerId = null; toggleBtn.textContent = 'انتهى!'; playSuccessChord(); }
+      }, 1000);
+    }
+  });
+  resetBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    clearInterval(timerId); timerId = null; seconds = 600;
+    fmt(); toggleBtn.textContent = 'ابدأ';
+  });
+})();
+
+window.onload = function(){
+  renderAllSlots();
+  updateUI();
+};
+</script>
+</body>
+</html>
